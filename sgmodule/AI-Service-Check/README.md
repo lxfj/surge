@@ -1,14 +1,14 @@
 # Surge AI 服务检测
 
-Surge 面板模块位于 [sgmodule/AI-Service-Check.sgmodule](sgmodule/AI-Service-Check.sgmodule)，实现脚本位于 [sgmodule/ai-service-check.js](sgmodule/ai-service-check.js)。全部实现、测试和探测工具均在本仓库内，无运行时第三方依赖。
+Surge 面板模块位于 [sgmodule/AI-Service-Check.sgmodule](sgmodule/AI-Service-Check.sgmodule)，实现脚本位于 [sgmodule/ai-service-check.js](sgmodule/ai-service-check.js)。代码位于 [lxfj/surge 的 AI-Service-Check 目录](https://github.com/lxfj/surge/tree/main/sgmodule/AI-Service-Check)，包含测试、实测结果和探测工具，无运行时第三方依赖。
 
 ## 安装和使用
 
-目标仓库为现有的 lxfj/surge-list，目录为 surge/sgmodule/。
+目标仓库为 `lxfj/surge`，项目目录为 `sgmodule/AI-Service-Check/`。
 
 上传到该仓库 main 分支后，在 Surge 的“模块 → 从 URL 安装”输入：
 
-https://raw.githubusercontent.com/lxfj/surge-list/main/surge/sgmodule/AI-Service-Check.sgmodule
+https://raw.githubusercontent.com/lxfj/surge/main/sgmodule/AI-Service-Check/sgmodule/AI-Service-Check.sgmodule
 
 模块参数：
 
@@ -46,11 +46,12 @@ ChatGPT 合规端点返回预期 JSON 结构时，仅显示“合规探针未报
 安装 Node.js 18 或以上版本后，在仓库根目录执行：
 
 ~~~sh
+cd sgmodule/AI-Service-Check
 npm test
 npm run probe
 ~~~
 
-无需 npm install。单元测试不访问网络；联网探测使用同一检测核心，将结构化结果保存到 [sgmodule/results/latest.json](sgmodule/results/latest.json)，同时生成 [结果表](sgmodule/results/latest.md)。当前结果来自运行这次任务的 Windows 电脑的 Node.js HTTPS 出口，未控制用户的 Surge 节点，不能作为用户节点解锁结论。
+在项目目录（`sgmodule/AI-Service-Check/`）执行时，无需 npm install。单元测试不访问网络；联网探测使用同一检测核心，将结构化结果保存到 [sgmodule/results/latest.json](sgmodule/results/latest.json)，同时生成 [结果表](sgmodule/results/latest.md)。当前结果来自运行这次任务的 Windows 电脑的 Node.js HTTPS 出口，未控制用户的 Surge 节点，不能作为用户节点解锁结论。
 
 Surge 的调用适配通过模拟运行时测试；本次没有真实 Surge 设备，因此设备内导入、策略选路及面板显示仍需在 Surge 中验证。
 
