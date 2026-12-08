@@ -1,68 +1,185 @@
 {
-  "schema_version": 1,
-  "script_version": "1.0.0",
-  "generated_at": "2026-12-08T06:08:23.342Z",
-  "generated_at_hong_kong": "2026-12-08 14:08:23 +08:00",
-  "context": "当前执行电脑的 Node.js HTTPS 出口；未控制用户 Surge 节点；不跟随重定向，不登录，不携带 Cookie/API Key。",
-  "interpretation": "只记录服务入口与明确拒绝信号，不能据此宣称完整解锁。ChatGPT 合规端点无拒绝不证明对话/API 权限。",
+  "schema_version": 2,
+  "script_version": "2.0.0",
+  "transport": "curl",
+  "generated_at": "2026-12-08T09:00:54.900Z",
+  "generated_at_hong_kong": "2026-12-08 17:00:54 +08:00",
+  "context": "当前执行电脑的 curl HTTP(S) 出口；未控制用户 Surge 节点；不跟随重定向，不登录，不携带 Cookie/API Key。",
+  "interpretation": "各 AI 使用自身域名的地区信息。地区支持对照官方国家/地区表；没有有效地区信息时保留未知；地区支持与网页风控分别记录。",
   "results": [
     {
       "id": "chatgpt",
       "name": "ChatGPT",
-      "state": "region_probe_no_error",
-      "message": "🟢 合规探针未报地区拒绝；页面入口可达",
+      "state": "region_supported",
+      "message": "🟢 地区支持  🇺🇸 美国·US",
+      "region": {
+        "country": "US",
+        "name": "美国",
+        "flag": "🇺🇸",
+        "source": "https://chatgpt.com/cdn-cgi/trace",
+        "domain": "chatgpt.com",
+        "method": "same-host-cloudflare-trace"
+      },
+      "region_support": {
+        "state": "supported",
+        "source": "https://help.openai.com/en/articles/7947663-chatgpt-supported-countries",
+        "checked": "2026-12-08"
+      },
+      "access_state": "reachable",
+      "legacy_region": {
+        "country": "US",
+        "name": "美国",
+        "flag": "🇺🇸",
+        "source": "https://chat.openai.com/cdn-cgi/trace",
+        "domain": "chat.openai.com",
+        "method": "same-host-cloudflare-trace"
+      },
+      "legacy_only": false,
+      "region_mismatch": false,
       "probes": [
         {
           "kind": "web",
           "url": "https://chatgpt.com/",
+          "requested_url": "https://chatgpt.com/",
           "state": "reachable",
           "message": "🟢 页面入口可达",
           "detail": "HTTP 200，标题识别到服务；未验证对话功能",
+          "region": null,
           "status": 200,
-          "duration_ms": 1933
+          "duration_ms": 2663
         },
         {
-          "kind": "region",
-          "url": "https://api.openai.com/compliance/cookie_requirements",
-          "state": "region_probe_no_error",
-          "message": "🟢 合规探针未报地区拒绝",
-          "detail": "官方合规端点未返回地区拒绝；不证明账号资格或对话/API 权限",
+          "kind": "trace",
+          "url": "https://chatgpt.com/cdn-cgi/trace",
+          "requested_url": "https://chatgpt.com/cdn-cgi/trace",
+          "state": "trace_region",
+          "message": "地区已识别",
+          "detail": "🇺🇸 美国·US",
+          "region": {
+            "country": "US",
+            "name": "美国",
+            "flag": "🇺🇸",
+            "source": "https://chatgpt.com/cdn-cgi/trace",
+            "domain": "chatgpt.com",
+            "method": "same-host-cloudflare-trace"
+          },
           "status": 200,
-          "duration_ms": 1133
+          "duration_ms": 1658
+        },
+        {
+          "kind": "legacy_trace",
+          "url": "https://chat.openai.com/cdn-cgi/trace",
+          "requested_url": "http://chat.openai.com/cdn-cgi/trace",
+          "state": "trace_region",
+          "message": "地区已识别",
+          "detail": "🇺🇸 美国·US",
+          "region": {
+            "country": "US",
+            "name": "美国",
+            "flag": "🇺🇸",
+            "source": "https://chat.openai.com/cdn-cgi/trace",
+            "domain": "chat.openai.com",
+            "method": "same-host-cloudflare-trace"
+          },
+          "status": 200,
+          "duration_ms": 2088
         }
       ]
     },
     {
       "id": "claude",
       "name": "Claude",
-      "state": "challenge",
-      "message": "🟠 验证 / 风控",
+      "state": "region_supported",
+      "message": "🟢 地区支持  🇺🇸 美国·US",
+      "region": {
+        "country": "US",
+        "name": "美国",
+        "flag": "🇺🇸",
+        "source": "https://claude.ai/cdn-cgi/trace",
+        "domain": "claude.ai",
+        "method": "same-host-cloudflare-trace"
+      },
+      "region_support": {
+        "state": "supported",
+        "source": "https://www.anthropic.com/supported-countries",
+        "checked": "2026-12-08"
+      },
+      "access_state": "auth_required",
+      "legacy_region": null,
+      "legacy_only": false,
+      "region_mismatch": false,
       "probes": [
         {
           "kind": "web",
           "url": "https://claude.ai/",
-          "state": "challenge",
-          "message": "🟠 验证 / 风控",
-          "detail": "Just a moment...",
-          "status": 403,
-          "duration_ms": 865
+          "requested_url": "https://claude.ai/",
+          "state": "auth_required",
+          "message": "🟡 需要认证",
+          "detail": "跳转到认证入口，未验证登录后的功能",
+          "region": null,
+          "status": 302,
+          "duration_ms": 1295
+        },
+        {
+          "kind": "trace",
+          "url": "https://claude.ai/cdn-cgi/trace",
+          "requested_url": "https://claude.ai/cdn-cgi/trace",
+          "state": "trace_region",
+          "message": "地区已识别",
+          "detail": "🇺🇸 美国·US",
+          "region": {
+            "country": "US",
+            "name": "美国",
+            "flag": "🇺🇸",
+            "source": "https://claude.ai/cdn-cgi/trace",
+            "domain": "claude.ai",
+            "method": "same-host-cloudflare-trace"
+          },
+          "status": 200,
+          "duration_ms": 1016
         }
       ]
     },
     {
       "id": "gemini",
       "name": "Gemini",
-      "state": "unconfirmed",
-      "message": "⚪ 未能确认",
+      "state": "region_supported",
+      "message": "🟢 地区支持  🇺🇸 美国·US",
+      "region": {
+        "country": "US",
+        "name": "美国",
+        "flag": "🇺🇸",
+        "source": "https://gemini.google.com/",
+        "domain": "gemini.google.com",
+        "method": "gemini-page-gbar-country"
+      },
+      "region_support": {
+        "state": "supported",
+        "source": "https://support.google.com/gemini/answer/13575153?hl=en",
+        "checked": "2026-12-08"
+      },
+      "access_state": "unconfirmed",
+      "legacy_region": null,
+      "legacy_only": false,
+      "region_mismatch": false,
       "probes": [
         {
           "kind": "web",
           "url": "https://gemini.google.com/",
+          "requested_url": "https://gemini.google.com/",
           "state": "unconfirmed",
           "message": "⚪ 未能确认",
           "detail": "HTTP 200，未识别服务标题（可能是空响应、通用页或新版网页）",
+          "region": {
+            "country": "US",
+            "name": "美国",
+            "flag": "🇺🇸",
+            "source": "https://gemini.google.com/",
+            "domain": "gemini.google.com",
+            "method": "gemini-page-gbar-country"
+          },
           "status": 200,
-          "duration_ms": 1899
+          "duration_ms": 1618
         }
       ]
     },
@@ -70,16 +187,28 @@
       "id": "copilot",
       "name": "Copilot",
       "state": "network_error",
-      "message": "⚪ 连接失败",
+      "message": "⚪ 连接失败  地区未知",
+      "region": null,
+      "region_support": {
+        "state": "unknown",
+        "source": "",
+        "checked": ""
+      },
+      "access_state": "network_error",
+      "legacy_region": null,
+      "legacy_only": false,
+      "region_mismatch": false,
       "probes": [
         {
           "kind": "web",
           "url": "https://copilot.microsoft.com/",
+          "requested_url": "https://copilot.microsoft.com/",
           "state": "network_error",
           "message": "⚪ 连接失败",
-          "detail": "Client network socket disconnected before secure TLS connection was established",
+          "detail": "curl: (35) schannel: failed to receive handshake, SSL/TLS connection failed",
+          "region": null,
           "status": null,
-          "duration_ms": 99
+          "duration_ms": 132
         }
       ]
     },
@@ -87,16 +216,53 @@
       "id": "perplexity",
       "name": "Perplexity",
       "state": "challenge",
-      "message": "🟠 验证 / 风控",
+      "message": "🟠 验证 / 风控  🇺🇸 美国·US",
+      "region": {
+        "country": "US",
+        "name": "美国",
+        "flag": "🇺🇸",
+        "source": "https://www.perplexity.ai/cdn-cgi/trace",
+        "domain": "www.perplexity.ai",
+        "method": "same-host-cloudflare-trace"
+      },
+      "region_support": {
+        "state": "unknown",
+        "source": "",
+        "checked": ""
+      },
+      "access_state": "challenge",
+      "legacy_region": null,
+      "legacy_only": false,
+      "region_mismatch": false,
       "probes": [
         {
           "kind": "web",
           "url": "https://www.perplexity.ai/",
+          "requested_url": "https://www.perplexity.ai/",
           "state": "challenge",
           "message": "🟠 验证 / 风控",
           "detail": "Just a moment...",
+          "region": null,
           "status": 403,
-          "duration_ms": 534
+          "duration_ms": 802
+        },
+        {
+          "kind": "trace",
+          "url": "https://www.perplexity.ai/cdn-cgi/trace",
+          "requested_url": "https://www.perplexity.ai/cdn-cgi/trace",
+          "state": "trace_region",
+          "message": "地区已识别",
+          "detail": "🇺🇸 美国·US",
+          "region": {
+            "country": "US",
+            "name": "美国",
+            "flag": "🇺🇸",
+            "source": "https://www.perplexity.ai/cdn-cgi/trace",
+            "domain": "www.perplexity.ai",
+            "method": "same-host-cloudflare-trace"
+          },
+          "status": 200,
+          "duration_ms": 740
         }
       ]
     },
@@ -104,16 +270,53 @@
       "id": "grok",
       "name": "Grok",
       "state": "reachable",
-      "message": "🟢 页面入口可达",
+      "message": "🟢 页面入口可达  🇺🇸 美国·US",
+      "region": {
+        "country": "US",
+        "name": "美国",
+        "flag": "🇺🇸",
+        "source": "https://grok.com/cdn-cgi/trace",
+        "domain": "grok.com",
+        "method": "same-host-cloudflare-trace"
+      },
+      "region_support": {
+        "state": "unknown",
+        "source": "",
+        "checked": ""
+      },
+      "access_state": "reachable",
+      "legacy_region": null,
+      "legacy_only": false,
+      "region_mismatch": false,
       "probes": [
         {
           "kind": "web",
           "url": "https://grok.com/",
+          "requested_url": "https://grok.com/",
           "state": "reachable",
           "message": "🟢 页面入口可达",
           "detail": "HTTP 200，标题识别到服务；未验证对话功能",
+          "region": null,
           "status": 200,
-          "duration_ms": 2349
+          "duration_ms": 1874
+        },
+        {
+          "kind": "trace",
+          "url": "https://grok.com/cdn-cgi/trace",
+          "requested_url": "https://grok.com/cdn-cgi/trace",
+          "state": "trace_region",
+          "message": "地区已识别",
+          "detail": "🇺🇸 美国·US",
+          "region": {
+            "country": "US",
+            "name": "美国",
+            "flag": "🇺🇸",
+            "source": "https://grok.com/cdn-cgi/trace",
+            "domain": "grok.com",
+            "method": "same-host-cloudflare-trace"
+          },
+          "status": 200,
+          "duration_ms": 830
         }
       ]
     },
@@ -121,16 +324,39 @@
       "id": "deepseek",
       "name": "DeepSeek",
       "state": "reachable",
-      "message": "🟢 页面入口可达",
+      "message": "🟢 页面入口可达  地区未知",
+      "region": null,
+      "region_support": {
+        "state": "unknown",
+        "source": "",
+        "checked": ""
+      },
+      "access_state": "reachable",
+      "legacy_region": null,
+      "legacy_only": false,
+      "region_mismatch": false,
       "probes": [
         {
           "kind": "web",
           "url": "https://chat.deepseek.com/",
+          "requested_url": "https://chat.deepseek.com/",
           "state": "reachable",
           "message": "🟢 页面入口可达",
           "detail": "HTTP 200，标题识别到服务；未验证对话功能",
+          "region": null,
           "status": 200,
-          "duration_ms": 130
+          "duration_ms": 182
+        },
+        {
+          "kind": "trace",
+          "url": "https://chat.deepseek.com/cdn-cgi/trace",
+          "requested_url": "https://chat.deepseek.com/cdn-cgi/trace",
+          "state": "trace_unavailable",
+          "message": "地区探针未返回有效信息",
+          "detail": "该域名未返回可验证的地区信息",
+          "region": null,
+          "status": 200,
+          "duration_ms": 205
         }
       ]
     },
@@ -138,33 +364,79 @@
       "id": "kimi",
       "name": "Kimi",
       "state": "reachable",
-      "message": "🟢 页面入口可达",
+      "message": "🟢 页面入口可达  地区未知",
+      "region": null,
+      "region_support": {
+        "state": "unknown",
+        "source": "",
+        "checked": ""
+      },
+      "access_state": "reachable",
+      "legacy_region": null,
+      "legacy_only": false,
+      "region_mismatch": false,
       "probes": [
         {
           "kind": "web",
           "url": "https://www.kimi.com/",
+          "requested_url": "https://www.kimi.com/",
           "state": "reachable",
           "message": "🟢 页面入口可达",
           "detail": "HTTP 200，标题识别到服务；未验证对话功能",
+          "region": null,
           "status": 200,
-          "duration_ms": 292
+          "duration_ms": 312
+        },
+        {
+          "kind": "trace",
+          "url": "https://www.kimi.com/cdn-cgi/trace",
+          "requested_url": "https://www.kimi.com/cdn-cgi/trace",
+          "state": "trace_unavailable",
+          "message": "地区探针未返回有效信息",
+          "detail": "该域名未返回可验证的地区信息",
+          "region": null,
+          "status": 302,
+          "duration_ms": 257
         }
       ]
     },
     {
       "id": "qwen",
       "name": "Qwen",
-      "state": "reachable",
-      "message": "🟢 页面入口可达",
+      "state": "network_error",
+      "message": "⚪ 连接失败  地区未知",
+      "region": null,
+      "region_support": {
+        "state": "unknown",
+        "source": "",
+        "checked": ""
+      },
+      "access_state": "network_error",
+      "legacy_region": null,
+      "legacy_only": false,
+      "region_mismatch": false,
       "probes": [
         {
           "kind": "web",
           "url": "https://chat.qwen.ai/",
-          "state": "reachable",
-          "message": "🟢 页面入口可达",
-          "detail": "HTTP 200，标题识别到服务；未验证对话功能",
+          "requested_url": "https://chat.qwen.ai/",
+          "state": "network_error",
+          "message": "⚪ 连接失败",
+          "detail": "curl: (35) schannel: failed to receive handshake, SSL/TLS connection failed",
+          "region": null,
+          "status": null,
+          "duration_ms": 46
+        },
+        {
+          "kind": "trace",
+          "url": "https://chat.qwen.ai/cdn-cgi/trace",
+          "requested_url": "https://chat.qwen.ai/cdn-cgi/trace",
+          "state": "trace_unavailable",
+          "message": "地区探针未返回有效信息",
+          "detail": "该域名未返回可验证的地区信息",
+          "region": null,
           "status": 200,
-          "duration_ms": 573
+          "duration_ms": 1437
         }
       ]
     },
@@ -172,16 +444,53 @@
       "id": "mistral",
       "name": "Mistral Le Chat",
       "state": "challenge",
-      "message": "🟠 验证 / 风控",
+      "message": "🟠 验证 / 风控  🇺🇸 美国·US",
+      "region": {
+        "country": "US",
+        "name": "美国",
+        "flag": "🇺🇸",
+        "source": "https://chat.mistral.ai/cdn-cgi/trace",
+        "domain": "chat.mistral.ai",
+        "method": "same-host-cloudflare-trace"
+      },
+      "region_support": {
+        "state": "unknown",
+        "source": "",
+        "checked": ""
+      },
+      "access_state": "challenge",
+      "legacy_region": null,
+      "legacy_only": false,
+      "region_mismatch": false,
       "probes": [
         {
           "kind": "web",
           "url": "https://chat.mistral.ai/",
+          "requested_url": "https://chat.mistral.ai/",
           "state": "challenge",
           "message": "🟠 验证 / 风控",
           "detail": "Just a moment...",
+          "region": null,
           "status": 403,
-          "duration_ms": 866
+          "duration_ms": 1284
+        },
+        {
+          "kind": "trace",
+          "url": "https://chat.mistral.ai/cdn-cgi/trace",
+          "requested_url": "https://chat.mistral.ai/cdn-cgi/trace",
+          "state": "trace_region",
+          "message": "地区已识别",
+          "detail": "🇺🇸 美国·US",
+          "region": {
+            "country": "US",
+            "name": "美国",
+            "flag": "🇺🇸",
+            "source": "https://chat.mistral.ai/cdn-cgi/trace",
+            "domain": "chat.mistral.ai",
+            "method": "same-host-cloudflare-trace"
+          },
+          "status": 200,
+          "duration_ms": 1232
         }
       ]
     },
@@ -189,16 +498,28 @@
       "id": "meta",
       "name": "Meta AI",
       "state": "forbidden",
-      "message": "🟠 访问被拒（403）",
+      "message": "🟠 访问被拒（403）  地区未知",
+      "region": null,
+      "region_support": {
+        "state": "unknown",
+        "source": "",
+        "checked": ""
+      },
+      "access_state": "forbidden",
+      "legacy_region": null,
+      "legacy_only": false,
+      "region_mismatch": false,
       "probes": [
         {
           "kind": "web",
           "url": "https://www.meta.ai/",
+          "requested_url": "https://www.meta.ai/",
           "state": "forbidden",
           "message": "🟠 访问被拒（403）",
           "detail": "403 本身不能证明地区不支持",
+          "region": null,
           "status": 403,
-          "duration_ms": 698
+          "duration_ms": 999
         }
       ]
     },
@@ -206,16 +527,39 @@
       "id": "doubao",
       "name": "豆包",
       "state": "reachable",
-      "message": "🟢 页面入口可达",
+      "message": "🟢 页面入口可达  地区未知",
+      "region": null,
+      "region_support": {
+        "state": "unknown",
+        "source": "",
+        "checked": ""
+      },
+      "access_state": "reachable",
+      "legacy_region": null,
+      "legacy_only": false,
+      "region_mismatch": false,
       "probes": [
         {
           "kind": "web",
           "url": "https://www.doubao.com/chat/",
+          "requested_url": "https://www.doubao.com/chat/",
           "state": "reachable",
           "message": "🟢 页面入口可达",
           "detail": "HTTP 200，标题识别到服务；未验证对话功能",
+          "region": null,
           "status": 200,
-          "duration_ms": 1035
+          "duration_ms": 1078
+        },
+        {
+          "kind": "trace",
+          "url": "https://www.doubao.com/cdn-cgi/trace",
+          "requested_url": "https://www.doubao.com/cdn-cgi/trace",
+          "state": "trace_unavailable",
+          "message": "地区探针未返回有效信息",
+          "detail": "该域名未返回可验证的地区信息",
+          "region": null,
+          "status": 200,
+          "duration_ms": 173
         }
       ]
     }

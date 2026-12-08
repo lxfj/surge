@@ -1,69 +1,86 @@
-# Surge AI 服务检测
+# AI 解锁与地区检测（Surge）
 
-Surge 面板模块位于 [sgmodule/AI-Service-Check.sgmodule](sgmodule/AI-Service-Check.sgmodule)，实现脚本位于 [sgmodule/ai-service-check.js](sgmodule/ai-service-check.js)。代码位于 [lxfj/surge 的 AI-Service-Check 目录](https://github.com/lxfj/surge/tree/main/sgmodule/AI-Service-Check)，包含测试、实测结果和探测工具，无运行时第三方依赖。
+2.0.0 恢复原 ChatGPT 模块的“检测实际出口地区，再判断地区支持”方式，并扩展到 12 项 AI。默认 policy=none，按你已有的 Surge 分流规则发起请求，换节点后在下一次面板执行时重新检测，不根据节点名称猜测国家。
 
-## 安装和使用
+## 显示示例
 
-目标仓库为 `lxfj/surge`，项目目录为 `sgmodule/AI-Service-Check/`。
+以下是模拟分流示例；真实联网结果见 sgmodule/results/latest.md。
 
-上传到该仓库 main 分支后，在 Surge 的“模块 → 从 URL 安装”输入：
+~~~text
+ChatGPT  🟢 地区支持  🇺🇸 美国·US
+Claude   🟢 地区支持  🇸🇬 新加坡·SG
+Gemini   🟢 地区支持  🇯🇵 日本·JP
+~~~
+
+ChatGPT 新旧域名如果分别走美国和日本，会另外显示“旧域名：🇯🇵 日本·JP（出口不同）”。只取得旧域名地区时会标注“旧域名”，不会悄悄当成新域名的结果。
+
+## 安装
+
+将整个 AI-Service-Check 文件夹放在 lxfj/surge 的 sgmodule/AI-Service-Check/，保留里面的 sgmodule 子目录。更新时同时替换模块和 ai-service-check.js。
+
+Surge 模块安装地址：
 
 https://raw.githubusercontent.com/lxfj/surge/main/sgmodule/AI-Service-Check/sgmodule/AI-Service-Check.sgmodule
 
-模块参数：
+脚本地址带 v=2.0.0，用于刷新旧脚本缓存。更新模块后重新加载脚本并执行面板。面板自动检查间隔为 300 秒。
 
-- policy：默认 none，遵循当前分流规则；也可填写精确的节点名或策略组名，让所有探针使用同一指定策略。当前分流规则可能让不同服务使用不同出口。策略组自行选路时，不能保证各请求使用同一具体节点。
-- services：默认 all；可填写 chatgpt|claude|gemini。其他 ID 为 copilot、perplexity、grok、deepseek、kimi、qwen、mistral、meta、doubao。
-- timeout：每个请求的秒数，3–10，默认 6；最多四个请求并发，总脚本预算 55 秒。
+- policy：默认 none，跟随各 AI 请求实际匹配的分流规则。也可填精确的节点名或策略组名来指定策略；策略组本身可以继续自动选路。
+- services：默认 all；也可填写 chatgpt|claude|gemini。全部服务 ID 见下表。
+- timeout：每个探针 3–8 秒，默认 6；最多 4 个并发。总计 22 项探针；原 ChatGPT HTTP 探针如升级到同域 HTTPS，会在原请求时限内多发一次请求。
 
-不需要 MITM 或账号 Cookie。更换仓库或分支时，修改模块中的 script-path。策略名包含 &、=、逗号等配置分隔符时，请在脚本 argument 中使用对应的百分号编码，并检查 Surge 实际保存的配置。
+无需 MITM、Cookie 或 API Key。策略名含 &、= 或逗号时应使用百分号编码，并检查 Surge 保存的 argument。
 
-## 检测范围
+## 检测方式
 
-| 服务 | 检测入口 | 能确认的内容 |
-| --- | --- | --- |
-| ChatGPT | chatgpt.com 和 api.openai.com/compliance/cookie_requirements | 网站标题和 HTTP 响应、合规端点是否返回地区拒绝 |
-| Claude | claude.ai | 网站标题和 HTTP 响应 |
-| Gemini | gemini.google.com | 网站标题和 HTTP 响应 |
-| Copilot | copilot.microsoft.com | 网站标题和 HTTP 响应 |
-| Perplexity | www.perplexity.ai | 网站标题和 HTTP 响应 |
-| Grok | grok.com | 网站标题和 HTTP 响应 |
-| DeepSeek | chat.deepseek.com | 网站标题和 HTTP 响应 |
-| Kimi | www.kimi.com | 网站标题和 HTTP 响应 |
-| Qwen | chat.qwen.ai | 网站标题和 HTTP 响应 |
-| Mistral Le Chat | chat.mistral.ai | 网站标题和 HTTP 响应 |
-| Meta AI | www.meta.ai | 网站标题和 HTTP 响应 |
-| 豆包 | www.doubao.com/chat/ | 网站标题和 HTTP 响应 |
+| ID | 服务 | 地区来源 | 地区支持判断 |
+| --- | --- | --- | --- |
+| chatgpt | ChatGPT | chatgpt.com/cdn-cgi/trace；另查原脚本 chat.openai.com/cdn-cgi/trace | OpenAI 官方支持地区表 |
+| claude | Claude | claude.ai/cdn-cgi/trace | Anthropic 官方支持地区表 |
+| gemini | Gemini | gemini.google.com 页面返回的 Google 配置地区 | Google 官方 Gemini 网页版地区表 |
+| copilot | Copilot | copilot.microsoft.com 页面中的 RevIpCC 字段 | 访问响应及明确拒绝信号 |
+| perplexity | Perplexity | www.perplexity.ai/cdn-cgi/trace | 访问响应及明确拒绝信号 |
+| grok | Grok | grok.com/cdn-cgi/trace | 访问响应及明确拒绝信号 |
+| deepseek | DeepSeek | chat.deepseek.com/cdn-cgi/trace（如支持） | 访问响应及明确拒绝信号 |
+| kimi | Kimi | www.kimi.com/cdn-cgi/trace（如支持） | 访问响应及明确拒绝信号 |
+| qwen | Qwen | chat.qwen.ai/cdn-cgi/trace（如支持） | 访问响应及明确拒绝信号 |
+| mistral | Mistral Le Chat | chat.mistral.ai/cdn-cgi/trace | 访问响应及明确拒绝信号 |
+| meta | Meta AI | 当前没有已验证的匿名地区字段 | 访问响应及明确拒绝信号 |
+| doubao | 豆包 | www.doubao.com/cdn-cgi/trace（如支持） | 访问响应及明确拒绝信号 |
 
-页面入口可达需要成功 HTTP 响应及可识别的服务标题。403 单独显示“访问被拒”，不会被直接解释为地区不支持；429、认证跳转、验证码和服务器错误也分别显示。地区限制依据结构化错误码、错误消息、页面标题或明确的限制页跳转判定，普通页面脚本中的限制文案不会单独导致失败。
+每个服务单独检测自身域名，不把公共查 IP 网站的地区套给所有 AI。trace 必须返回成功状态、正确的主机名、有效 IP 字段和地区码；HTTP 200 通用网页不算地区证据。读取的是 loc，而不是 Cloudflare 机房 colo。结果文件不保存出口 IP。
 
-ChatGPT 合规端点返回预期 JSON 结构时，仅显示“合规探针未报地区拒绝”。它不是官方的“解锁 API”，不能证明 ChatGPT 对话、OpenAI API、付费功能或账号地区资格可用。其他服务没有统一的公开匿名资格接口，因此只作入口及明确拒绝信号检测。不自动登录、调用付费模型或绕过挑战；不能把全部绿色等同于全部功能解锁。
+Gemini 只解析 Google 自己返回的配置字段，不执行页面中的脚本，也不把界面语言或时区当成国家。Copilot 字段不存在或网页结构变化时保留“地区未知”。
 
-不跟随重定向；未能识别的跳转保留为“未确认”，以免把通用登录页当成服务可用。网站改版可能导致保守的“未能确认”，可更新对应标题关键词。所有结果都是当前时点的探测。
+“地区支持”与原脚本的判断维度一致：实际请求得到的国家/地区在服务支持地区表中。网页 403、验证、限流、超时另行显示；服务明确返回地区拒绝时优先显示拒绝。网页可访问、地区支持和账号可对话是不同维度，账号资格、付费权限及全部模型功能不在本模块的匿名检测范围内。
 
-## 验证及结果
+部分服务不提供 trace 或公开地区接口，此时显示“地区未知”，而不是借用 ChatGPT 的美国结果。本次各服务的实际覆盖情况见联网结果表。
 
-安装 Node.js 18 或以上版本后，在仓库根目录执行：
+## 验证和结果
+
+安装 Node.js 18 或更新版本，无需 npm install。在项目目录运行：
 
 ~~~sh
-cd sgmodule/AI-Service-Check
 npm test
 npm run probe
 ~~~
 
-在项目目录（`sgmodule/AI-Service-Check/`）执行时，无需 npm install。单元测试不访问网络；联网探测使用同一检测核心，将结构化结果保存到 [sgmodule/results/latest.json](sgmodule/results/latest.json)，同时生成 [结果表](sgmodule/results/latest.md)。当前结果来自运行这次任务的 Windows 电脑的 Node.js HTTPS 出口，未控制用户的 Surge 节点，不能作为用户节点解锁结论。
+Windows 如需使用系统 curl 的 TLS 环境，可执行：
 
-Surge 的调用适配通过模拟运行时测试；本次没有真实 Surge 设备，因此设备内导入、策略选路及面板显示仍需在 Surge 中验证。
+~~~sh
+npm run probe -- --transport curl
+~~~
 
-## 来源
+只检测部分服务：
 
-参考模块入口：https://yfamilys.com/sgmodule/gpt.sgmodule
+~~~sh
+npm run probe -- --transport curl --services "chatgpt|claude|gemini"
+~~~
 
-原模块引用脚本：https://raw.githubusercontent.com/deezertidal/Surge_Module/master/files/gpt.js
+- [本机联网结果](sgmodule/results/latest.md)
+- [完整探针结果](sgmodule/results/latest.json)
+- [面板文本](sgmodule/results/panel-preview.txt)
+- [模拟切换地区的回归结果](sgmodule/results/regression-cases.json)
+- [验证记录](sgmodule/results/validation.md)
+- [地区表与解析来源](sgmodule/results/region-sources.md)
 
-原入口本次 TLS 连接失败，模块引用关系通过 GitHub 上保存的来源快照核对。原脚本只把 Cloudflare trace 返回的地区与固定支持列表比较；本实现重新编写，不复制其地区表或旗帜表。
-
-Surge generic 脚本接口说明：https://manual.nssurge.com/scripting/generic.html
-
-网页及未公开合规端点均可能改变；请以本地重新探测和真实登录使用为准。
-
+联网结果来自执行电脑出口，不是用户 Surge 节点实测。Surge 的默认分流、指定策略和面板调用通过模拟运行时测试；本次没有真实 Surge 设备。

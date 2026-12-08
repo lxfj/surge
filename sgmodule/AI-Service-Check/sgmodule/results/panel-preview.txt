@@ -1,0 +1,14 @@
+路径：Surge 当前分流规则
+ChatGPT  🟢 地区支持  🇺🇸 美国·US
+Claude  🟢 地区支持  🇺🇸 美国·US
+Gemini  🟢 地区支持  🇺🇸 美国·US
+Copilot  ⚪ 连接失败  地区未知
+Perplexity  🟠 验证 / 风控  🇺🇸 美国·US
+Grok  🟢 页面入口可达  🇺🇸 美国·US
+DeepSeek  🟢 页面入口可达  地区未知
+Kimi  🟢 页面入口可达  地区未知
+Qwen  ⚪ 连接失败  地区未知
+Mistral Le Chat  🟠 验证 / 风控  🇺🇸 美国·US
+Meta AI  🟠 访问被拒（403）  地区未知
+豆包  🟢 页面入口可达  地区未知
+地区支持按地区表判定；各域名分别检测。

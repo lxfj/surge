@@ -1,14 +1,12 @@
-# 验证记录
+# 验证记录（2.0.0）
 
 日期：2026-12-08（Asia/Hong_Kong）。
 
-- npm test：通过；模块参数声明无空默认值，使用模块模板展开后的默认参数运行全部 13 个探针时不指定 policy；包含服务名单、结构化地区拒绝、403/429/认证/挑战/超时、HTTP 200 假阳性防护、并发顺序、重复回调、异常处理及 Surge 运行时适配（显式策略和 policy=none 跟随当前分流）。
-- node --check sgmodule/ai-service-check.js：通过。
-- node --check sgmodule/tools/probe-ai-services.js：通过。
-- npm run probe：完成 12 项服务、13 个 HTTPS 探针；结果见 latest.json 和 latest.md。
-- 尚未在真实 Surge 设备导入或验证具体节点路由；当前网络结果属于执行电脑出口。
+- 回归测试：通过。覆盖美国切日本、不同 AI 分别走美国和新加坡、ChatGPT 新旧域名出口不一致、仅旧域名有结果、同域 HTTP 升级、跨域跳转拒绝、未知地区防误报、地区表及明确拒绝优先级。
+- Surge 模拟运行时：通过。模块默认参数展开后发出全部 22 项探针，policy=none 不指定策略；指定策略、超时范围和大小写 NONE 均已验证。
+- 调度：覆盖并发上限、结果顺序、重复回调、同步异常和无回调截止时间。
+- 语法：检测核心、回归测试和联网探测工具通过 node --check。
+- 联网探测：使用系统 curl 完成全部 12 项服务。ChatGPT、Claude、Gemini 均取得 US；Perplexity、Grok、Mistral 也取得 US；其余缺少地区证据或访问失败时保留原样。完整地址、状态与耗时见 latest.json。
+- 没有真实 Surge 设备，未声称通过设备内导入或用户节点实测。联网结果属于当前电脑出口。
 
-模块参数修复：将空默认值 policy: 改为 policy:none；脚本将 none 归一化为空策略，不会把 none 当作节点名传给 Surge。
-
-项目位置：`lxfj/surge` 的 `sgmodule/AI-Service-Check/`。模块 `script-path` 与安装说明均使用该目录中的实际文件地址。
-
+原有 policy 空默认值问题已修复为 policy:none；新版同时补上实际地区识别，不再仅检查页面入口。地区支持不等于账号和全部功能资格。

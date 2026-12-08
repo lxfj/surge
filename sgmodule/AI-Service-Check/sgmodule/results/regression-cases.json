@@ -1,0 +1,187 @@
+{
+  "script_version": "2.0.0",
+  "context": "模拟数据回归测试，不是用户 Surge 节点实测。",
+  "cases": [
+    {
+      "scenario": "ChatGPT 美国出口",
+      "results": [
+        {
+          "service": "chatgpt",
+          "country": "US",
+          "state": "region_supported",
+          "access_state": "reachable",
+          "legacy_only": false,
+          "region_mismatch": false,
+          "message": "🟢 地区支持  🇺🇸 美国·US"
+        }
+      ]
+    },
+    {
+      "scenario": "切换节点后 ChatGPT 日本出口",
+      "results": [
+        {
+          "service": "chatgpt",
+          "country": "JP",
+          "state": "region_supported",
+          "access_state": "reachable",
+          "legacy_only": false,
+          "region_mismatch": false,
+          "message": "🟢 地区支持  🇯🇵 日本·JP"
+        }
+      ]
+    },
+    {
+      "scenario": "不同 AI 按分流分别走美国和新加坡",
+      "results": [
+        {
+          "service": "chatgpt",
+          "country": "US",
+          "state": "region_supported",
+          "access_state": "reachable",
+          "legacy_only": false,
+          "region_mismatch": false,
+          "message": "🟢 地区支持  🇺🇸 美国·US"
+        },
+        {
+          "service": "claude",
+          "country": "SG",
+          "state": "region_supported",
+          "access_state": "reachable",
+          "legacy_only": false,
+          "region_mismatch": false,
+          "message": "🟢 地区支持  🇸🇬 新加坡·SG"
+        }
+      ]
+    },
+    {
+      "scenario": "中国出口不在 ChatGPT 支持地区表",
+      "results": [
+        {
+          "service": "chatgpt",
+          "country": "CN",
+          "state": "region_unsupported",
+          "access_state": "reachable",
+          "legacy_only": false,
+          "region_mismatch": false,
+          "message": "🔴 地区不支持  🇨🇳 中国·CN"
+        }
+      ]
+    },
+    {
+      "scenario": "无有效地区时保持未知",
+      "results": [
+        {
+          "service": "chatgpt",
+          "country": null,
+          "state": "reachable",
+          "access_state": "reachable",
+          "legacy_only": false,
+          "region_mismatch": false,
+          "message": "🟢 页面入口可达  地区未知"
+        }
+      ]
+    },
+    {
+      "scenario": "ChatGPT 新旧域名出口不一致",
+      "results": [
+        {
+          "service": "chatgpt",
+          "country": "US",
+          "state": "region_supported",
+          "access_state": "reachable",
+          "legacy_only": false,
+          "region_mismatch": true,
+          "message": "🟢 地区支持  🇺🇸 美国·US"
+        }
+      ]
+    },
+    {
+      "scenario": "只有旧域名返回地区时显式标注",
+      "results": [
+        {
+          "service": "chatgpt",
+          "country": "SG",
+          "state": "region_supported",
+          "access_state": "reachable",
+          "legacy_only": true,
+          "region_mismatch": false,
+          "message": "🟢 地区支持  🇸🇬 新加坡·SG（旧域名）"
+        }
+      ]
+    },
+    {
+      "scenario": "原脚本 HTTP 探针升级到同域 HTTPS",
+      "results": [
+        {
+          "service": "chatgpt",
+          "country": "SG",
+          "state": "region_supported",
+          "access_state": "reachable",
+          "legacy_only": true,
+          "region_mismatch": false,
+          "message": "🟢 地区支持  🇸🇬 新加坡·SG（旧域名）"
+        }
+      ]
+    },
+    {
+      "scenario": "服务明确拒绝优先于地区表",
+      "results": [
+        {
+          "service": "chatgpt",
+          "country": "US",
+          "state": "region_blocked",
+          "access_state": "region_blocked",
+          "legacy_only": false,
+          "region_mismatch": false,
+          "message": "🔴 明确地区限制  🇺🇸 美国·US"
+        }
+      ]
+    },
+    {
+      "scenario": "地区支持和 403 风控分别显示",
+      "results": [
+        {
+          "service": "chatgpt",
+          "country": "US",
+          "state": "region_supported",
+          "access_state": "forbidden",
+          "legacy_only": false,
+          "region_mismatch": false,
+          "message": "🟢 地区支持  🇺🇸 美国·US · 访问被拒（403）"
+        }
+      ]
+    },
+    {
+      "scenario": "Gemini 和 Copilot 使用各自页面地区",
+      "results": [
+        {
+          "service": "gemini",
+          "country": "US",
+          "state": "region_supported",
+          "access_state": "reachable",
+          "legacy_only": false,
+          "region_mismatch": false,
+          "message": "🟢 地区支持  🇺🇸 美国·US"
+        },
+        {
+          "service": "copilot",
+          "country": "US",
+          "state": "reachable",
+          "access_state": "reachable",
+          "legacy_only": false,
+          "region_mismatch": false,
+          "message": "🟢 页面入口可达  🇺🇸 美国·US"
+        },
+        {
+          "service": "meta",
+          "country": null,
+          "state": "reachable",
+          "access_state": "reachable",
+          "legacy_only": false,
+          "region_mismatch": false,
+          "message": "🟢 页面入口可达  地区未知"
+        }
+      ]
+    }
+  ]
+}

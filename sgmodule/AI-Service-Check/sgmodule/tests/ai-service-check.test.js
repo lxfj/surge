@@ -1,153 +1,93 @@
 "use strict";
-var assert = require("assert");
-var checker = require("../ai-service-check.js");
-var fs = require("node:fs"), path = require("node:path"), vm = require("node:vm");
-
-function run() {
-  var moduleText = fs.readFileSync(path.join(__dirname, "..", "AI-Service-Check.sgmodule"), "utf8");
-  var declaration = /^#!arguments=(.+)$/m.exec(moduleText);
-  assert.ok(declaration, "module should declare its defaults");
-  var defaults = {};
-  declaration[1].trim().split(",").forEach(function (item) {
-    var separator = item.indexOf(":");
-    assert.ok(separator > 0 && item.slice(separator + 1).trim(), "module arguments must have nonempty defaults: " + item);
-    defaults[item.slice(0, separator)] = item.slice(separator + 1);
-  });
-  assert.strictEqual(defaults.policy, "none");
-  var argumentTemplate = /,argument=([^\r\n]+)/.exec(moduleText);
-  assert.ok(argumentTemplate, "module should pass its arguments to the script");
-  var defaultArguments = argumentTemplate[1].replace(/\{\{\{([^}]+)\}\}\}/g, function (_, name) {
-    assert.ok(Object.prototype.hasOwnProperty.call(defaults, name), "every template variable needs a default");
-    return defaults[name];
-  });
-  assert.strictEqual(checker.version, "1.0.0");
-  assert.strictEqual(checker.services.length, 12);
-  assert.deepStrictEqual(checker.parseArguments("policy=Proxy%20A&services=chatgpt%7Cclaude&timeout=6"), {
-    policy: "Proxy A", services: "chatgpt|claude", timeout: "6"
-  });
-  assert.strictEqual(checker.selectServices("chatgpt|claude").length, 2);
-  assert.throws(function () { checker.selectServices("unknown"); }, /未知服务 ID/);
-
-  function classify(probe, response) { return checker.classify(probe, response).state; }
-  assert.strictEqual(classify({ brands: ["chatgpt"] }, { status: 200, body: "<html><title>ChatGPT</title></html>" }), "reachable");
-  assert.strictEqual(classify({ brands: ["gemini"] }, { status: 200, body: "<title>Sign in</title>" }), "unconfirmed");
-  assert.strictEqual(classify({}, { status: 302, headers: { Location: "https://accounts.google.com/" } }), "auth_required");
-  assert.strictEqual(classify({}, { status: 403, body: "Forbidden" }), "forbidden");
-  assert.strictEqual(classify({}, { status: 403, body: "{\"detail\":\"unsupported_country\"}" }), "region_blocked");
-  assert.strictEqual(classify({}, { status: 429 }), "rate_limited");
-  assert.strictEqual(classify({}, { status: 503 }), "server_error");
-  assert.strictEqual(classify({}, { error: "timeout" }), "timeout");
-  assert.strictEqual(classify({}, { error: "TLS handshake failed" }), "network_error");
-  assert.strictEqual(classify({ kind: "region" }, { status: 200, body: "{\"cookie_consent_required\":false}" }), "region_probe_no_error");
-  assert.strictEqual(classify({ kind: "region" }, { status: 200, body: "{}" }), "unconfirmed");
-  assert.strictEqual(classify({}, { status: 403, body: "<title>Just a moment...</title>" }), "challenge");
-  assert.strictEqual(classify({}, { status: 200, headers: { "CF-Mitigated": "challenge" } }), "challenge");
-  assert.strictEqual(classify({}, { status: 302, headers: { Location: "https://claude.ai/unsupported-country" } }), "region_blocked");
-  assert.strictEqual(classify({}, { status: 302, headers: { Location: "/chat" } }), "redirect");
-  assert.strictEqual(classify({}, { status: 200, body: "" }), "unconfirmed");
-  assert.strictEqual(classify({ brands: ["chatgpt"] }, { status: 200, body: '<title>ChatGPT</title><script>var message="not available in your country";</script>' }), "reachable");
-
-  var active = 0, maximumActive = 0;
-  var answers = [
-    { status: 200, body: "<title>ChatGPT</title>" },
-    { status: 200, body: "{\"cookie_consent_required\":false}" },
-    { status: 403, body: "Forbidden" },
-    { status: 302, headers: { Location: "https://accounts.google.com/login" } },
-    { status: 429, body: "" }
-  ];
-  return checker.checkAll({
-    services: "chatgpt|claude|gemini|copilot", concurrency: 2, timeoutMs: 1000, policy: "Proxy A",
-    request: function (url, timeoutMs, policy, callback) {
-      active++;
-      maximumActive = Math.max(maximumActive, active);
-      assert.strictEqual(timeoutMs, 1000);
-      assert.strictEqual(policy, "Proxy A");
-      var answer = answers.shift();
-      setImmediate(function () { active--; callback(answer); });
-    }
-  }).then(function (results) {
-    assert.strictEqual(results.length, 4);
-    assert.deepStrictEqual(results.map(function (item) { return item.id; }), ["chatgpt", "claude", "gemini", "copilot"]);
-    assert.strictEqual(results[0].state, "region_probe_no_error");
-    assert.strictEqual(results[1].state, "forbidden");
-    assert.strictEqual(results[2].state, "auth_required");
-    assert.strictEqual(results[3].state, "rate_limited");
-    assert.ok(maximumActive <= 2, "request concurrency should honor configured limit");
-    assert.strictEqual(answers.length, 0, "expected one website request plus one ChatGPT region probe");
-    var panel = checker.panel(results, { policy: "Proxy A", icon: "brain" });
-    assert.ok(panel.content.includes("指定策略：Proxy A"));
-    assert.ok(panel.content.includes("入口可达") || panel.content.includes("合规探针"));
-    assert.ok(panel.content.includes("不等于完整解锁"));
-    return checker.checkAll({ services: "claude", request: function (_, __, ___, callback) {
-      callback({ status: 403 }); callback({ status: 200, body: "<title>Claude</title>" });
-    } });
-  }).then(function (results) {
-    assert.strictEqual(results[0].state, "forbidden", "duplicate callbacks must not replace a result");
-    return checker.checkAll({ services: "claude", request: function () { throw new Error("transport failure"); } });
-  }).then(function (results) {
-    assert.strictEqual(results[0].state, "network_error", "synchronous request errors should render a row");
-    return new Promise(function (resolve, reject) {
-      var called = 0, requests = [];
-      var source = fs.readFileSync(path.join(__dirname, "..", "ai-service-check.js"), "utf8");
-      vm.runInNewContext(source, {
-        $argument: "services=claude&policy=Proxy%20A&timeout=3&icon=brain&icon-color=%23123456",
-        $httpClient: { get: function (options, callback) {
-          requests.push(options);
-          callback(null, { status: 200, headers: {} }, "<title>Claude</title>");
-        } },
-        $done: function (output) {
-          try {
-            called++;
-            assert.strictEqual(called, 1);
-            assert.strictEqual(requests[0].policy, "Proxy A");
-            assert.strictEqual(requests[0].timeout, 3);
-            assert.strictEqual(requests[0]["auto-redirect"], false);
-            assert.strictEqual(requests[0]["auto-cookie"], false);
-            assert.ok(output.content.includes("Claude  🟢 页面入口可达"));
-            assert.strictEqual(output.icon, "brain");
-            assert.strictEqual(output["icon-color"], "#123456");
-            resolve();
-          } catch (error) { reject(error); }
-        }
-      }, { filename: "ai-service-check.js" });
-    });
-  }).then(function () {
-    return new Promise(function (resolve, reject) {
-      var requests = [];
-      var source = fs.readFileSync(path.join(__dirname, "..", "ai-service-check.js"), "utf8");
-      vm.runInNewContext(source, {
-        $argument: defaultArguments,
-        $httpClient: { get: function (options, callback) {
-          requests.push(options);
-          callback(null, { status: 200, headers: {} }, "<title>Claude</title>");
-        } },
-        $done: function (output) {
-          try {
-            assert.strictEqual(requests.length, 13, "module defaults should select all service probes");
-            assert.ok(requests.every(function (request) {
-              return !Object.prototype.hasOwnProperty.call(request, "policy");
-            }), "policy=none should follow Surge current-routing rules for every probe");
-            assert.ok(output.content.includes("路径：Surge 当前分流规则"));
-            resolve();
-          } catch (error) { reject(error); }
-        }
-      }, { filename: "ai-service-check.js" });
-    });
-  }).then(function () {
-    var requestCount = 0;
-    return checker.checkAll({ request: function (url, timeout, policy, callback) {
-      requestCount++;
-      callback({ error: "timeout" });
-    } }).then(function (results) {
-      assert.strictEqual(requestCount, 13, "all providers should issue the expected 13 probes");
-      assert.strictEqual(results.length, 12);
-      assert.strictEqual(results.reduce(function (n, item) { return n + item.probes.length; }, 0), 13);
-      assert.ok(results.every(function (item) { return item.state === "timeout"; }));
-    });
-  }).then(function () {
-    console.log("PASS: 12 services, 13 probes; status evidence, false-positive guards, ordered results, bounded concurrency, and Surge adapter (explicit and current-routing policies).");
+const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
+const checker=require("../ai-service-check.js");
+const source=fs.readFileSync(path.join(__dirname,"..","ai-service-check.js"),"utf8");
+const moduleText=fs.readFileSync(path.join(__dirname,"..","AI-Service-Check.sgmodule"),"utf8");
+const cases=[];
+function response(status,body,headers){return {status,body:body||"",headers:headers||{}};}
+function trace(host,code,colo){return response(200,"h="+host+"\nip=203.0.113.10\nts=123456\nloc="+code+"\ncolo="+(colo||"LAX")+"\nwarp=off\n");}
+function gemini(code){const row=[];row[1]="www.gstatic.com";row[19]=code;return response(200,'<title>Google Gemini</title><script>;this.gbar_={CONFIG:'+JSON.stringify([[row]])+',};</script>');}
+function transport(routes,overrides,record){
+  return function(url,timeout,policy,callback){
+    if(record)record.push({url,timeout,policy});
+    const parsed=new URL(url),service=checker.services.find(s=>new URL(s.url).hostname===parsed.hostname);
+    let answer;
+    if(overrides&&Object.prototype.hasOwnProperty.call(overrides,url))answer=overrides[url];
+    else if(parsed.pathname==="/cdn-cgi/trace")answer=routes[parsed.hostname]?trace(parsed.hostname,routes[parsed.hostname]):response(404,"<title>Not found</title>");
+    else if(service&&service.id==="gemini")answer=gemini("USA");
+    else if(service&&service.id==="copilot")answer=response(200,'<title>Copilot</title><script>var x={RevIpCC:"us"};</script>');
+    else answer=response(200,"<title>"+(service?service.brands[0]:"Unknown")+"</title>");
+    callback(answer);
+  };
+}
+function check(services,routes,overrides,extra){return checker.checkAll(Object.assign({services,timeoutMs:100,request:transport(routes||{},overrides)},extra||{}));}
+function snapshot(scenario,results){cases.push({scenario,results:results.map(r=>({service:r.id,country:r.region&&r.region.country,state:r.state,access_state:r.access_state,legacy_only:r.legacy_only,region_mismatch:r.region_mismatch,message:r.message}))});}
+function surge(argument,routes){
+  return new Promise((resolve,reject)=>{
+    const requests=[],timer=setTimeout(()=>reject(new Error("Surge adapter did not finish")),2000);let done=0;
+    vm.runInNewContext(source,{$argument:argument,setTimeout,clearTimeout,
+      $httpClient:{get(options,callback){requests.push(options);transport(routes)(options.url,options.timeout*1000,options.policy||"",r=>callback(r.error||null,{status:r.status,headers:r.headers||{}},r.body||""));}},
+      $done(output){clearTimeout(timer);done++;try{assert.equal(done,1);resolve({output,requests});}catch(e){reject(e);}}
+    },{filename:"ai-service-check.js"});
   });
 }
-
-run().catch(function (error) { console.error(error.stack || error); process.exitCode = 1; });
-
+async function main(){
+  assert.equal(checker.version,"2.0.0");assert.equal(checker.services.length,12);
+  assert.deepEqual(checker.parseArguments("policy=Proxy%20A&services=chatgpt%7Cclaude"),{policy:"Proxy A",services:"chatgpt|claude"});
+  assert.throws(()=>checker.selectServices("unknown"),/未知服务/);
+  const defaults={},declaration=/^#!arguments=(.+)$/m.exec(moduleText);assert.ok(declaration);
+  declaration[1].trim().split(",").forEach(item=>{const i=item.indexOf(":");assert.ok(i>0&&item.slice(i+1).trim(),"empty module argument default");defaults[item.slice(0,i)]=item.slice(i+1);});
+  const defaultArgument=/,argument=([^\r\n]+)/.exec(moduleText)[1].replace(/\{\{\{([^}]+)\}\}\}/g,(_,key)=>{assert.ok(Object.prototype.hasOwnProperty.call(defaults,key));return defaults[key];});
+  assert.equal(defaults.policy,"none");
+  const traceUrl="https://chatgpt.com/cdn-cgi/trace";
+  assert.equal(checker.parseTrace(trace("chatgpt.com","JP","LAX"),traceUrl).country,"JP","loc, not CDN colo, determines the country");
+  assert.equal(checker.parseTrace(trace("other.example","US"),traceUrl),null,"reject trace from a different host");
+  assert.equal(checker.parseTrace(response(200,"<html>loc=US</html>"),traceUrl),null);
+  assert.equal(checker.parseTrace(response(403,trace("chatgpt.com","US").body),traceUrl),null);
+  assert.equal(checker.parseTrace(trace("chatgpt.com","XX"),traceUrl),null);
+  assert.equal(checker.pageRegion(checker.services.find(s=>s.id==="gemini"),gemini("JPN")).country,"JP");
+  assert.equal(checker.pageRegion(checker.services.find(s=>s.id==="gemini"),response(200,'<title>Google Gemini</title><div>USA</div>')),null,"UI text is not geolocation");
+  assert.equal(checker.regionSupport("chatgpt",{country:"US"}).state,"supported");
+  assert.equal(checker.regionSupport("chatgpt",{country:"CN"}).state,"unsupported");
+  assert.equal(checker.regionSupport("claude",{country:"PR"}).state,"supported");
+  assert.equal(checker.regionSupport("gemini",{country:"CN"}).state,"conditional");
+  assert.equal(checker.regionSupport("grok",{country:"US"}).state,"unknown");
+  assert.equal(checker.classify({},response(403,"Forbidden")).state,"forbidden");
+  assert.equal(checker.classify({},response(429)).state,"rate_limited");
+  assert.equal(checker.classify({},response(403,'{"error":{"code":"unsupported_country_region_territory"}}')).state,"region_blocked");
+  assert.equal(checker.classify({},response(403,"<title>Just a moment...</title>")).state,"challenge");
+  assert.equal(checker.classify({},response(302,"",{Location:"https://accounts.google.com/"})).state,"auth_required");
+  const us=await check("chatgpt",{"chatgpt.com":"US","chat.openai.com":"US"});
+  assert.equal(us[0].region.country,"US");assert.equal(us[0].state,"region_supported");assert.ok(us[0].message.includes("美国·US"));snapshot("ChatGPT 美国出口",us);
+  const jp=await check("chatgpt",{"chatgpt.com":"JP","chat.openai.com":"JP"});
+  assert.equal(jp[0].region.country,"JP");assert.ok(!jp[0].message.includes("美国"));snapshot("切换节点后 ChatGPT 日本出口",jp);
+  const split=await check("chatgpt|claude",{"chatgpt.com":"US","chat.openai.com":"US","claude.ai":"SG"});
+  assert.deepEqual(split.map(r=>r.region.country),["US","SG"]);snapshot("不同 AI 按分流分别走美国和新加坡",split);
+  const china=await check("chatgpt",{"chatgpt.com":"CN","chat.openai.com":"CN"});assert.equal(china[0].state,"region_unsupported");snapshot("中国出口不在 ChatGPT 支持地区表",china);
+  const unknown=await check("chatgpt",{});assert.equal(unknown[0].region,null);assert.equal(unknown[0].region_support.state,"unknown");assert.ok(unknown[0].message.includes("地区未知"));snapshot("无有效地区时保持未知",unknown);
+  const mismatch=await check("chatgpt",{"chatgpt.com":"US","chat.openai.com":"JP"});
+  assert.equal(mismatch[0].region.country,"US");assert.equal(mismatch[0].legacy_region.country,"JP");assert.equal(mismatch[0].region_mismatch,true);assert.ok(checker.panel(mismatch,{}).content.includes("出口不同"));snapshot("ChatGPT 新旧域名出口不一致",mismatch);
+  const legacy=await check("chatgpt",{"chat.openai.com":"SG"});assert.equal(legacy[0].legacy_only,true);assert.ok(legacy[0].message.includes("旧域名"));snapshot("只有旧域名返回地区时显式标注",legacy);
+  const upgraded=await check("chatgpt",{"chat.openai.com":"SG"},{"http://chat.openai.com/cdn-cgi/trace":response(301,"",{Location:"https://chat.openai.com/cdn-cgi/trace"})});
+  assert.equal(upgraded[0].legacy_only,true);assert.equal(upgraded[0].region.source,"https://chat.openai.com/cdn-cgi/trace");snapshot("原脚本 HTTP 探针升级到同域 HTTPS",upgraded);
+  const redirected=await check("chatgpt",{},{"http://chat.openai.com/cdn-cgi/trace":response(302,"",{Location:"https://unrelated.example/cdn-cgi/trace"})});
+  assert.equal(redirected[0].region,null,"do not switch to a different host to obtain a convenient country");
+  const blocked=await check("chatgpt",{"chatgpt.com":"US"},{"https://chatgpt.com/":response(403,'{"error":{"code":"unsupported_country"}}')});assert.equal(blocked[0].state,"region_blocked");snapshot("服务明确拒绝优先于地区表",blocked);
+  const risk=await check("chatgpt",{"chatgpt.com":"US"},{"https://chatgpt.com/":response(403,"Forbidden")});assert.equal(risk[0].region_support.state,"supported");assert.equal(risk[0].access_state,"forbidden");assert.ok(risk[0].message.includes("403"));snapshot("地区支持和 403 风控分别显示",risk);
+  const pages=await check("gemini|copilot|meta",{});assert.equal(pages[0].region.country,"US");assert.equal(pages[1].region.country,"US");assert.equal(pages[2].region,null);snapshot("Gemini 和 Copilot 使用各自页面地区",pages);
+  let active=0,maximum=0;const record=[],base=transport({"chatgpt.com":"US","chat.openai.com":"US","claude.ai":"JP"},null,record);
+  const ordered=await checker.checkAll({services:"chatgpt|claude",concurrency:2,timeoutMs:100,request(url,timeout,policy,cb){active++;maximum=Math.max(maximum,active);base(url,timeout,policy,r=>setTimeout(()=>{active--;cb(r);cb(response(500));},2));}});
+  assert.ok(maximum<=2);assert.deepEqual(ordered.map(r=>r.id),["chatgpt","claude"]);assert.equal(ordered[0].region.country,"US");
+  assert.ok(record.every(r=>/^(chatgpt\.com|chat\.openai\.com|claude\.ai)$/.test(new URL(r.url).hostname)));
+  const deadline=await checker.checkAll({services:"gemini",timeoutMs:15,request(){}});assert.equal(deadline[0].access_state,"timeout");
+  const exception=await checker.checkAll({services:"gemini",timeoutMs:100,request(){throw new Error("transport failure");}});assert.equal(exception[0].access_state,"network_error");
+  const adapted=await surge(defaultArgument,{"chatgpt.com":"US","chat.openai.com":"US","claude.ai":"SG"});assert.equal(adapted.requests.length,22);
+  assert.ok(adapted.requests.every(r=>!Object.prototype.hasOwnProperty.call(r,"policy")),"defaults must follow current Surge rules");
+  assert.ok(adapted.requests.every(r=>r["auto-redirect"]===false&&r["auto-cookie"]===false));assert.ok(adapted.output.content.includes("美国·US"));assert.ok(adapted.output.content.includes("新加坡·SG"));
+  const selected=await surge("services=chatgpt&policy=Proxy%20A&timeout=3",{"chatgpt.com":"JP","chat.openai.com":"JP"});assert.ok(selected.requests.every(r=>r.policy==="Proxy A"&&r.timeout===3));assert.ok(selected.output.content.includes("指定策略：Proxy A"));
+  const upper=await surge("services=claude&policy=NONE",{"claude.ai":"SG"});assert.ok(upper.requests.every(r=>!Object.prototype.hasOwnProperty.call(r,"policy")));
+  const budget=await surge("services=claude&timeout=10",{"claude.ai":"SG"});assert.ok(budget.requests.every(r=>r.timeout===6),"keep the all-service run within the module deadline");
+  fs.writeFileSync(path.join(__dirname,"..","results","regression-cases.json"),JSON.stringify({script_version:checker.version,context:"模拟数据回归测试，不是用户 Surge 节点实测。",cases},null,2)+"\n");
+  console.log("PASS: 12 services / 22 probes; US-to-JP changes, per-service routing, same-host trace, country policies, Gemini/Copilot regions, legacy mismatch, unknown guards, deadlines, concurrency, and Surge policies.");
+}
+main().catch(error=>{console.error(error.stack||error);process.exitCode=1;});
