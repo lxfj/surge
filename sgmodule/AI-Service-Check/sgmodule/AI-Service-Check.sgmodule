@@ -8,6 +8,6 @@
 主流 AI 检测 = script-name=主流 AI 检测,update-interval=600
 
 [Script]
-主流 AI 检测 = type=generic,script-path=https://raw.githubusercontent.com/lxfj/surge-list/main/surge/sgmodule/ai-service-check.js,timeout=55,argument=policy={{{policy}}}&services={{{services}}}&timeout={{{timeout}}}
+主流 AI 检测 = type=generic,script-path=https://raw.githubusercontent.com/lxfj/surge/main/sgmodule/AI-Service-Check/sgmodule/ai-service-check.js,timeout=55,argument=policy={{{policy}}}&services={{{services}}}&timeout={{{timeout}}}
 
 
