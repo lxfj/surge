@@ -1,8 +1,8 @@
 #!name=主流 AI 服务检测
 #!desc=检测 12 项 AI 服务入口、明确地区限制和风控；支持指定 Surge 策略。入口可达不等于完整功能解锁。
 #!category=Panel
-#!arguments=policy:,services:all,timeout:6
-#!arguments-desc=policy 留空跟随当前分流，或填写精确的节点/策略组名称；services 填 all 或 chatgpt|claude|gemini 等服务 ID；timeout 为单请求秒数（3–10）。
+#!arguments=policy:none,services:all,timeout:6
+#!arguments-desc=policy 默认 none 跟随当前分流，或填写精确的节点/策略组名称；services 填 all 或 chatgpt|claude|gemini 等服务 ID；timeout 为单请求秒数（3–10）。
 
 [Panel]
 主流 AI 检测 = script-name=主流 AI 检测,update-interval=600

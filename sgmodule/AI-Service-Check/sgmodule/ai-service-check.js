@@ -162,6 +162,7 @@
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   if (typeof $httpClient !== "undefined" && typeof $done === "function") {
     var args = parseArguments(typeof $argument === "undefined" ? "" : $argument);
+    if (/^none$/i.test(args.policy || "")) args.policy = "";
     var seconds = Number(args.timeout);
     if (!isFinite(seconds) || seconds < 3 || seconds > 10) seconds = 6;
     var options = {

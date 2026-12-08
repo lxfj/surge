@@ -4,6 +4,22 @@ var checker = require("../ai-service-check.js");
 var fs = require("node:fs"), path = require("node:path"), vm = require("node:vm");
 
 function run() {
+  var moduleText = fs.readFileSync(path.join(__dirname, "..", "AI-Service-Check.sgmodule"), "utf8");
+  var declaration = /^#!arguments=(.+)$/m.exec(moduleText);
+  assert.ok(declaration, "module should declare its defaults");
+  var defaults = {};
+  declaration[1].trim().split(",").forEach(function (item) {
+    var separator = item.indexOf(":");
+    assert.ok(separator > 0 && item.slice(separator + 1).trim(), "module arguments must have nonempty defaults: " + item);
+    defaults[item.slice(0, separator)] = item.slice(separator + 1);
+  });
+  assert.strictEqual(defaults.policy, "none");
+  var argumentTemplate = /,argument=([^\r\n]+)/.exec(moduleText);
+  assert.ok(argumentTemplate, "module should pass its arguments to the script");
+  var defaultArguments = argumentTemplate[1].replace(/\{\{\{([^}]+)\}\}\}/g, function (_, name) {
+    assert.ok(Object.prototype.hasOwnProperty.call(defaults, name), "every template variable needs a default");
+    return defaults[name];
+  });
   assert.strictEqual(checker.version, "1.0.0");
   assert.strictEqual(checker.services.length, 12);
   assert.deepStrictEqual(checker.parseArguments("policy=Proxy%20A&services=chatgpt%7Cclaude&timeout=6"), {
@@ -96,6 +112,28 @@ function run() {
       }, { filename: "ai-service-check.js" });
     });
   }).then(function () {
+    return new Promise(function (resolve, reject) {
+      var requests = [];
+      var source = fs.readFileSync(path.join(__dirname, "..", "ai-service-check.js"), "utf8");
+      vm.runInNewContext(source, {
+        $argument: defaultArguments,
+        $httpClient: { get: function (options, callback) {
+          requests.push(options);
+          callback(null, { status: 200, headers: {} }, "<title>Claude</title>");
+        } },
+        $done: function (output) {
+          try {
+            assert.strictEqual(requests.length, 13, "module defaults should select all service probes");
+            assert.ok(requests.every(function (request) {
+              return !Object.prototype.hasOwnProperty.call(request, "policy");
+            }), "policy=none should follow Surge current-routing rules for every probe");
+            assert.ok(output.content.includes("路径：Surge 当前分流规则"));
+            resolve();
+          } catch (error) { reject(error); }
+        }
+      }, { filename: "ai-service-check.js" });
+    });
+  }).then(function () {
     var requestCount = 0;
     return checker.checkAll({ request: function (url, timeout, policy, callback) {
       requestCount++;
@@ -107,7 +145,7 @@ function run() {
       assert.ok(results.every(function (item) { return item.state === "timeout"; }));
     });
   }).then(function () {
-    console.log("PASS: 12 services, 13 probes; status evidence, false-positive guards, ordered results, bounded concurrency, and Surge adapter.");
+    console.log("PASS: 12 services, 13 probes; status evidence, false-positive guards, ordered results, bounded concurrency, and Surge adapter (explicit and current-routing policies).");
   });
 }
 

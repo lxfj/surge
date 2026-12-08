@@ -12,7 +12,7 @@ https://raw.githubusercontent.com/lxfj/surge/main/sgmodule/AI-Service-Check/sgmo
 
 模块参数：
 
-- policy：填精确的节点名或策略组名，所有探针使用同一指定策略；留空时遵循当前分流规则。规则可能让不同服务使用不同出口。策略组自行选路时，不能保证各请求使用同一具体节点。
+- policy：默认 none，遵循当前分流规则；也可填写精确的节点名或策略组名，让所有探针使用同一指定策略。当前分流规则可能让不同服务使用不同出口。策略组自行选路时，不能保证各请求使用同一具体节点。
 - services：默认 all；可填写 chatgpt|claude|gemini。其他 ID 为 copilot、perplexity、grok、deepseek、kimi、qwen、mistral、meta、doubao。
 - timeout：每个请求的秒数，3–10，默认 6；最多四个请求并发，总脚本预算 55 秒。
 
