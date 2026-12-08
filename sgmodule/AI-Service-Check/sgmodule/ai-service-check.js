@@ -1,8 +1,8 @@
-/* AI-Service-Check 2.0.0 | Per-service egress region and access checks. */
+/* AI-Service-Check 3.0.0 | Grouped AI checks with explicit domestic routing. */
 (function () {
   "use strict";
 
-  var VERSION = "2.0.0";
+  var VERSION = "3.0.0";
   var REGION_DATA = {"policies":{"chatgpt":{"checked":"2026-12-08","source":"https://help.openai.com/en/articles/7947663-chatgpt-supported-countries","countries":"AD AE AF AG AL AM AO AR AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BR BS BT BW BZ CA CD CF CG CH CI CL CM CO CR CV CY CZ DE DJ DK DM DO DZ EC EE EG ER ES ET FI FJ FM FO FR GA GB GD GE GF GH GL GM GN GP GQ GR GT GW GY HN HR HT HU ID IE IL IN IQ IS IT JM JO JP KE KG KH KI KM KN KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MQ MR MT MU MV MW MX MY MZ NA NC NE NG NI NL NO NP NR NZ OM PA PE PF PG PH PK PL PM PS PT PW PY QA RE RO RS RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SZ TD TF TG TH TJ TL TM TN TO TR TT TV TW TZ UA UG US UY UZ VA VC VN VU WF WS YE YT ZA ZM ZW","method":"supported-country-list"},"claude":{"checked":"2026-12-08","source":"https://www.anthropic.com/supported-countries","countries":"AD AE AG AL AM AO AR AT AU AZ BA BB BD BE BF BG BH BI BJ BN BO BR BS BT BW BZ CA CD CF CG CH CI CL CM CO CR CV CY CZ DE DJ DK DM DO DZ EC EE EG ER ES ET FI FJ FM FR GA GB GD GE GH GM GN GQ GR GT GW GY HN HR HT HU ID IE IL IN IQ IS IT JM JO JP KE KG KH KI KM KN KR KW KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MG MH MK ML MN MR MT MU MV MW MX MY MZ NA NE NG NI NL NO NP NR NZ OM PA PE PG PH PK PL PS PT PW PY QA RO RS RW SA SB SC SD SE SG SI SK SL SM SN SO SR SS ST SV SZ TD TG TH TJ TL TM TN TO TR TT TV TW TZ UA UG US UY UZ VA VC VN VU WS ZA ZM ZW","method":"supported-country-list","dependencies":{"AS":"US","GU":"US","MP":"US","PR":"US","VI":"US","UM":"US","AI":"GB","BM":"GB","IO":"GB","VG":"GB","KY":"GB","FK":"GB","GI":"GB","MS":"GB","PN":"GB","SH":"GB","TC":"GB","GG":"GB","JE":"GB","IM":"GB","AX":"FI","FO":"DK","GL":"DK","AW":"NL","BQ":"NL","CW":"NL","SX":"NL","GF":"FR","PF":"FR","TF":"FR","GP":"FR","MQ":"FR","YT":"FR","NC":"FR","RE":"FR","BL":"FR","MF":"FR","PM":"FR","WF":"FR","CX":"AU","CC":"AU","NF":"AU","CK":"NZ","NU":"NZ","TK":"NZ","SJ":"NO"}},"gemini":{"checked":"2026-12-08","source":"https://support.google.com/gemini/answer/13575153?hl=en","countries":"AD AE AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BW BZ CA CC CD CF CG CH CI CK CL CM CO CR CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IS IT JE JM JO JP KE KG KH KI KM KN KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS XK YE YT ZA ZM ZW","method":"supported-country-list","conditional":{"CN":"官方地区表标注仅 Workspace"}}},"names":{"AW":"阿鲁巴","AF":"阿富汗","AO":"安哥拉","AI":"安圭拉","AX":"奥兰群岛","AL":"阿尔巴尼亚","AD":"安道尔","AE":"阿拉伯联合酋长国","AR":"阿根廷","AM":"亚美尼亚","AS":"美属萨摩亚","AQ":"南极洲","TF":"法属南部领地","AG":"安提瓜和巴布达","AU":"澳大利亚","AT":"奥地利","AZ":"阿塞拜疆","BI":"布隆迪","BE":"比利时","BJ":"贝宁","BF":"布基纳法索","BD":"孟加拉国","BG":"保加利亚","BH":"巴林","BS":"巴哈马","BA":"波斯尼亚和黑塞哥维那","BL":"圣巴泰勒米","SH":"圣赫勒拿","BY":"白俄罗斯","BZ":"伯利兹","BM":"百慕大","BO":"玻利维亚","BQ":"荷属加勒比区","BR":"巴西","BB":"巴巴多斯","BN":"文莱","BT":"不丹","BV":"布韦岛","BW":"博茨瓦纳","CF":"中非共和国","CA":"加拿大","CC":"科科斯（基林）群岛","CH":"瑞士","CL":"智利","CN":"中国","CI":"科特迪瓦","CM":"喀麦隆","CD":"刚果（金）","CG":"刚果（布）","CK":"库克群岛","CO":"哥伦比亚","KM":"科摩罗","CV":"佛得角","CR":"哥斯达黎加","CU":"古巴","CW":"库拉索","CX":"圣诞岛","KY":"开曼群岛","CY":"塞浦路斯","CZ":"捷克","DE":"德国","DJ":"吉布提","DM":"多米尼克","DK":"丹麦","DO":"多米尼加共和国","DZ":"阿尔及利亚","EC":"厄瓜多尔","EG":"埃及","ER":"厄立特里亚","EH":"西撒哈拉","ES":"西班牙","EE":"爱沙尼亚","ET":"埃塞俄比亚","FI":"芬兰","FJ":"斐济","FK":"福克兰群岛","FR":"法国","FO":"法罗群岛","FM":"密克罗尼西亚","GA":"加蓬","GB":"英国","GE":"格鲁吉亚","GG":"根西岛","GH":"加纳","GI":"直布罗陀","GN":"几内亚","GP":"瓜德罗普","GM":"冈比亚","GW":"几内亚比绍","GQ":"赤道几内亚","GR":"希腊","GD":"格林纳达","GL":"格陵兰","GT":"危地马拉","GF":"法属圭亚那","GU":"关岛","GY":"圭亚那","HK":"中国香港特别行政区","HM":"赫德岛和麦克唐纳群岛","HN":"洪都拉斯","HR":"克罗地亚","HT":"海地","HU":"匈牙利","ID":"印度尼西亚","IM":"马恩岛","IN":"印度","IO":"英属印度洋领地","IE":"爱尔兰","IR":"伊朗","IQ":"伊拉克","IS":"冰岛","IL":"以色列","IT":"意大利","JM":"牙买加","JE":"泽西岛","JO":"约旦","JP":"日本","KZ":"哈萨克斯坦","KE":"肯尼亚","KG":"吉尔吉斯斯坦","KH":"柬埔寨","KI":"基里巴斯","KN":"圣基茨和尼维斯","KR":"韩国","XK":"科索沃","KW":"科威特","LA":"老挝","LB":"黎巴嫩","LR":"利比里亚","LY":"利比亚","LC":"圣卢西亚","LI":"列支敦士登","LK":"斯里兰卡","LS":"莱索托","LT":"立陶宛","LU":"卢森堡","LV":"拉脱维亚","MO":"中国澳门特别行政区","MF":"法属圣马丁","MA":"摩洛哥","MC":"摩纳哥","MD":"摩尔多瓦","MG":"马达加斯加","MV":"马尔代夫","MX":"墨西哥","MH":"马绍尔群岛","MK":"北马其顿","ML":"马里","MT":"马耳他","MM":"缅甸","ME":"黑山","MN":"蒙古","MP":"北马里亚纳群岛","MZ":"莫桑比克","MR":"毛里塔尼亚","MS":"蒙特塞拉特","MQ":"马提尼克","MU":"毛里求斯","MW":"马拉维","MY":"马来西亚","YT":"马约特","NA":"纳米比亚","NC":"新喀里多尼亚","NE":"尼日尔","NF":"诺福克岛","NG":"尼日利亚","NI":"尼加拉瓜","NU":"纽埃","NL":"荷兰","NO":"挪威","NP":"尼泊尔","NR":"瑙鲁","NZ":"新西兰","OM":"阿曼","PK":"巴基斯坦","PA":"巴拿马","PN":"皮特凯恩群岛","PE":"秘鲁","PH":"菲律宾","PW":"帕劳","PG":"巴布亚新几内亚","PL":"波兰","PR":"波多黎各","KP":"朝鲜","PT":"葡萄牙","PY":"巴拉圭","PS":"巴勒斯坦领土","PF":"法属波利尼西亚","QA":"卡塔尔","RE":"留尼汪","RO":"罗马尼亚","RU":"俄罗斯","RW":"卢旺达","SA":"沙特阿拉伯","SD":"苏丹","SN":"塞内加尔","SG":"新加坡","GS":"南乔治亚和南桑威奇群岛","SJ":"斯瓦尔巴和扬马延","SB":"所罗门群岛","SL":"塞拉利昂","SV":"萨尔瓦多","SM":"圣马力诺","SO":"索马里","PM":"圣皮埃尔和密克隆群岛","RS":"塞尔维亚","SS":"南苏丹","ST":"圣多美和普林西比","SR":"苏里南","SK":"斯洛伐克","SI":"斯洛文尼亚","SE":"瑞典","SZ":"斯威士兰","SX":"荷属圣马丁","SC":"塞舌尔","SY":"叙利亚","TC":"特克斯和凯科斯群岛","TD":"乍得","TG":"多哥","TH":"泰国","TJ":"塔吉克斯坦","TK":"托克劳","TM":"土库曼斯坦","TL":"东帝汶","TO":"汤加","TT":"特立尼达和多巴哥","TN":"突尼斯","TR":"土耳其","TV":"图瓦卢","TW":"台湾","TZ":"坦桑尼亚","UG":"乌干达","UA":"乌克兰","UM":"美国本土外小岛屿","UY":"乌拉圭","US":"美国","UZ":"乌兹别克斯坦","VA":"梵蒂冈","VC":"圣文森特和格林纳丁斯","VE":"委内瑞拉","VG":"英属维尔京群岛","VI":"美属维尔京群岛","VN":"越南","VU":"瓦努阿图","WF":"瓦利斯和富图纳","WS":"萨摩亚","YE":"也门","ZA":"南非","ZM":"赞比亚","ZW":"津巴布韦"},"iso3":{"ABW":"AW","AFG":"AF","AGO":"AO","AIA":"AI","ALA":"AX","ALB":"AL","AND":"AD","ARE":"AE","ARG":"AR","ARM":"AM","ASM":"AS","ATA":"AQ","ATF":"TF","ATG":"AG","AUS":"AU","AUT":"AT","AZE":"AZ","BDI":"BI","BEL":"BE","BEN":"BJ","BFA":"BF","BGD":"BD","BGR":"BG","BHR":"BH","BHS":"BS","BIH":"BA","BLM":"BL","SHN":"SH","BLR":"BY","BLZ":"BZ","BMU":"BM","BOL":"BO","BES":"BQ","BRA":"BR","BRB":"BB","BRN":"BN","BTN":"BT","BVT":"BV","BWA":"BW","CAF":"CF","CAN":"CA","CCK":"CC","CHE":"CH","CHL":"CL","CHN":"CN","CIV":"CI","CMR":"CM","COD":"CD","COG":"CG","COK":"CK","COL":"CO","COM":"KM","CPV":"CV","CRI":"CR","CUB":"CU","CUW":"CW","CXR":"CX","CYM":"KY","CYP":"CY","CZE":"CZ","DEU":"DE","DJI":"DJ","DMA":"DM","DNK":"DK","DOM":"DO","DZA":"DZ","ECU":"EC","EGY":"EG","ERI":"ER","ESH":"EH","ESP":"ES","EST":"EE","ETH":"ET","FIN":"FI","FJI":"FJ","FLK":"FK","FRA":"FR","FRO":"FO","FSM":"FM","GAB":"GA","GBR":"GB","GEO":"GE","GGY":"GG","GHA":"GH","GIB":"GI","GIN":"GN","GLP":"GP","GMB":"GM","GNB":"GW","GNQ":"GQ","GRC":"GR","GRD":"GD","GRL":"GL","GTM":"GT","GUF":"GF","GUM":"GU","GUY":"GY","HKG":"HK","HMD":"HM","HND":"HN","HRV":"HR","HTI":"HT","HUN":"HU","IDN":"ID","IMN":"IM","IND":"IN","IOT":"IO","IRL":"IE","IRN":"IR","IRQ":"IQ","ISL":"IS","ISR":"IL","ITA":"IT","JAM":"JM","JEY":"JE","JOR":"JO","JPN":"JP","KAZ":"KZ","KEN":"KE","KGZ":"KG","KHM":"KH","KIR":"KI","KNA":"KN","KOR":"KR","UNK":"XK","KWT":"KW","LAO":"LA","LBN":"LB","LBR":"LR","LBY":"LY","LCA":"LC","LIE":"LI","LKA":"LK","LSO":"LS","LTU":"LT","LUX":"LU","LVA":"LV","MAC":"MO","MAF":"MF","MAR":"MA","MCO":"MC","MDA":"MD","MDG":"MG","MDV":"MV","MEX":"MX","MHL":"MH","MKD":"MK","MLI":"ML","MLT":"MT","MMR":"MM","MNE":"ME","MNG":"MN","MNP":"MP","MOZ":"MZ","MRT":"MR","MSR":"MS","MTQ":"MQ","MUS":"MU","MWI":"MW","MYS":"MY","MYT":"YT","NAM":"NA","NCL":"NC","NER":"NE","NFK":"NF","NGA":"NG","NIC":"NI","NIU":"NU","NLD":"NL","NOR":"NO","NPL":"NP","NRU":"NR","NZL":"NZ","OMN":"OM","PAK":"PK","PAN":"PA","PCN":"PN","PER":"PE","PHL":"PH","PLW":"PW","PNG":"PG","POL":"PL","PRI":"PR","PRK":"KP","PRT":"PT","PRY":"PY","PSE":"PS","PYF":"PF","QAT":"QA","REU":"RE","ROU":"RO","RUS":"RU","RWA":"RW","SAU":"SA","SDN":"SD","SEN":"SN","SGP":"SG","SGS":"GS","SJM":"SJ","SLB":"SB","SLE":"SL","SLV":"SV","SMR":"SM","SOM":"SO","SPM":"PM","SRB":"RS","SSD":"SS","STP":"ST","SUR":"SR","SVK":"SK","SVN":"SI","SWE":"SE","SWZ":"SZ","SXM":"SX","SYC":"SC","SYR":"SY","TCA":"TC","TCD":"TD","TGO":"TG","THA":"TH","TJK":"TJ","TKL":"TK","TKM":"TM","TLS":"TL","TON":"TO","TTO":"TT","TUN":"TN","TUR":"TR","TUV":"TV","TWN":"TW","TZA":"TZ","UGA":"UG","UKR":"UA","UMI":"UM","URY":"UY","USA":"US","UZB":"UZ","VAT":"VA","VCT":"VC","VEN":"VE","VGB":"VG","VIR":"VI","VNM":"VN","VUT":"VU","WLF":"WF","WSM":"WS","YEM":"YE","ZAF":"ZA","ZMB":"ZM","ZWE":"ZW"}};
   var SERVICES = [
     { id: "chatgpt", name: "ChatGPT", url: "https://chatgpt.com/", brands: ["chatgpt", "openai"], legacy: "http://chat.openai.com/cdn-cgi/trace" },
@@ -13,7 +13,7 @@
     { id: "grok", name: "Grok", url: "https://grok.com/", brands: ["grok"] },
     { id: "deepseek", name: "DeepSeek", url: "https://chat.deepseek.com/", brands: ["deepseek", "深度求索"] },
     { id: "kimi", name: "Kimi", url: "https://www.kimi.com/", brands: ["kimi"] },
-    { id: "qwen", name: "Qwen", url: "https://chat.qwen.ai/", brands: ["qwen", "千问", "通义"] },
+    { id: "qwen", name: "Qwen", url: "https://www.qianwen.com/", brands: ["qwen", "千问", "通义"] },
     { id: "mistral", name: "Mistral Le Chat", url: "https://chat.mistral.ai/", brands: ["le chat", "mistral"] },
     { id: "meta", name: "Meta AI", url: "https://www.meta.ai/", brands: ["meta ai"] },
     { id: "doubao", name: "豆包", url: "https://www.doubao.com/chat/", brands: ["豆包", "doubao"] }
@@ -27,7 +27,13 @@
     network_error: "⚪ 连接失败", server_error: "🟠 服务异常", http_error: "🟠 HTTP 异常",
     trace_region: "地区已识别", trace_unavailable: "地区探针未返回有效信息"
   };
+  var GROUPS = [{ id: "international", name: "国际AI" }, { id: "domestic", name: "国内AI" }];
+  var EGRESS_PROBES = [
+    { url: "https://myip.ipip.net/json", provider: "ipip" },
+    { url: "https://api.country.is/", provider: "country-is" }
+  ];
   SERVICES.forEach(function (service) {
+    service.category = ["deepseek", "kimi", "qwen", "doubao"].indexOf(service.id) >= 0 ? "domestic" : "international";
     if (["gemini", "copilot", "meta"].indexOf(service.id) < 0) {
       service.trace = service.url.replace(/^(https?:\/\/[^/]+).*$/, "$1") + "/cdn-cgi/trace";
     }
@@ -44,7 +50,57 @@
       flag: String.fromCodePoint(127397 + code.charCodeAt(0), 127397 + code.charCodeAt(1)) };
   }
   function formatRegion(region) {
-    return region ? region.flag + " " + region.name + "·" + region.country : "地区未知";
+    return region ? region.flag + "·" + region.country : "地区未知";
+  }
+  function normalizePolicy(value) { return /^none$/i.test(value || "") ? "" : String(value || ""); }
+  function domesticPolicy(options) {
+    return normalizePolicy(options.policy) || normalizePolicy(options.domesticPolicy === undefined ? "DIRECT" : options.domesticPolicy);
+  }
+  function parseEgress(response, probe, policy) {
+    if (!response || response.error || Number(response.status) !== 200) return null;
+    var data, region = null;
+    try { data = JSON.parse(String(response.body || "")); } catch (_) { return null; }
+    if (!data || typeof data !== "object") return null;
+    if (probe.provider === "ipip" && data.ret === "ok" && data.data &&
+        /^[0-9a-f:.]+$/i.test(data.data.ip || "") && /[.:]/.test(data.data.ip || "") &&
+        Array.isArray(data.data.location)) {
+      var name = data.data.location[0];
+      // This provider uses country names. Do not assume DIRECT means China.
+      var known = { "中国": "CN", "中国香港": "HK", "中国澳门": "MO", "中国台湾": "TW" };
+      var code = name === "中国" && { "香港": "HK", "澳门": "MO", "台湾": "TW" }[data.data.location[1]] || known[name];
+      if (!code) Object.keys(REGION_DATA.names).some(function (key) {
+        if (REGION_DATA.names[key] !== name) return false;
+        code = key; return true;
+      });
+      region = country(code);
+    } else if (probe.provider === "country-is" && /^[0-9a-f:.]+$/i.test(data.ip || "") && /[.:]/.test(data.ip || "")) {
+      region = country(data.country);
+    }
+    if (region) {
+      region.source = probe.url; region.domain = host(probe.url);
+      region.method = "policy-egress-" + probe.provider; region.policy = policy;
+    }
+    return region;
+  }
+  function connectionIcon(state) {
+    if (["reachable", "region_probe_no_error", "auth_required"].indexOf(state) >= 0) return "🟢";
+    if (["region_blocked", "timeout", "network_error"].indexOf(state) >= 0) return "🔴";
+    if (state === "unconfirmed") return "⚪";
+    return "🟠";
+  }
+  function statusText(item) {
+    var access = item.access_state, support = item.region_support.state;
+    if (access === "region_blocked") return "不支持";
+    var details = { challenge: "需验证", forbidden: "403", rate_limited: "限流",
+      auth_required: "需登录", redirect: "跳转待确认", unconfirmed: "待确认", timeout: "超时",
+      network_error: "连接失败", server_error: "服务异常", http_error: "HTTP异常" };
+    var label = support === "supported" ? "支持" : support === "unsupported" ? "不支持" : support === "conditional" ? "有条件支持" : "";
+    if (label) return label + (details[access] ? "（" + details[access] + "）" : "");
+    return access === "reachable" || access === "region_probe_no_error" ? "支持" : details[access] || "待确认";
+  }
+  function formatLine(item) {
+    return connectionIcon(item.access_state) + " " + item.name + " " + statusText(item) + " " +
+      formatRegion(item.region) + (item.legacy_only ? "（旧域名）" : "");
   }
   function parseTrace(response, url) {
     if (!response || response.error || !(Number(response.status) >= 200 && Number(response.status) < 300)) return null;
@@ -191,6 +247,7 @@
   }
   function checkAll(options) {
     var services = selectServices(options.services), jobs = [];
+    var fallbackPolicy = domesticPolicy(options), fallbackProbes = [];
     var timeoutMs = options.timeoutMs || 6000, concurrency = Math.max(1, Math.min(4, options.concurrency || 4));
     services.forEach(function (service) {
       jobs.push({ service: service, kind: "web", url: service.url, brands: service.brands });
@@ -207,15 +264,18 @@
           if (timer !== null && typeof clearTimeout === "function") clearTimeout(timer);
           response = response || {};
           var verdict = classify(job, response);
-          var region = job.kind === "web" ? pageRegion(job.service, response) : parseTrace(response, responseUrl || job.url);
+          var region = job.kind === "web" ? pageRegion(job.service, response) :
+            job.kind === "egress" ? parseEgress(response, job, fallbackPolicy) : parseTrace(response, responseUrl || job.url);
           if (job.kind !== "web") verdict = result(region ? "trace_region" : "trace_unavailable", region ? formatRegion(region) : (response.error || "该域名未返回可验证的地区信息"));
           resolve({ kind: job.kind, url: responseUrl || job.url, requested_url: job.url, state: verdict.state, message: verdict.message,
-            detail: verdict.detail, region: region, status: Number(response.status) || null, duration_ms: Date.now() - started });
+            detail: verdict.detail, region: region, policy: job.kind === "egress" || job.service.category === "domestic" ? fallbackPolicy : normalizePolicy(options.policy),
+            status: Number(response.status) || null, duration_ms: Date.now() - started });
         }
         if (typeof setTimeout === "function") timer = setTimeout(function () { finish({ error: "timeout" }); }, timeoutMs);
         function dispatch(url, redirects) {
           var answered = false;
-          try { options.request(url, redirects === 0 ? timeoutMs : Math.max(1, timeoutMs - (Date.now() - started)), options.policy || "", function (response) {
+          var policy = job.kind === "egress" || job.service.category === "domestic" ? fallbackPolicy : normalizePolicy(options.policy);
+          try { options.request(url, redirects === 0 ? timeoutMs : Math.max(1, timeoutMs - (Date.now() - started)), policy, function (response) {
             if (finished || answered) return;
             answered = true;
             var location = response && header(response.headers, "location");
@@ -237,45 +297,69 @@
     var workers = [];
     for (var i = 0; i < Math.min(concurrency, jobs.length); i++) workers.push(worker());
     return Promise.all(workers).then(function () {
+      var needsFallback = fallbackPolicy && services.some(function (service) {
+        return service.category === "domestic" && !responses.some(function (response, index) {
+          return jobs[index].service.id === service.id && response.region;
+        });
+      });
+      function fallback(index) {
+        if (!needsFallback || index >= EGRESS_PROBES.length) return Promise.resolve();
+        var entry = EGRESS_PROBES[index];
+        return probe({ kind: "egress", url: entry.url, provider: entry.provider }).then(function (response) {
+          fallbackProbes.push(response);
+          return response.region ? undefined : fallback(index + 1);
+        });
+      }
+      return fallback(0);
+    }).then(function () {
       return services.map(function (service) {
         var probes = responses.filter(function (_, index) { return jobs[index].service.id === service.id; });
         var web = probes[0];
         var sameHost = probes.filter(function (p) { return p.kind !== "legacy_trace" && p.region; })[0];
         var legacy = probes.filter(function (p) { return p.kind === "legacy_trace" && p.region; })[0];
         var region = sameHost ? sameHost.region : null;
+        var fallback = service.category === "domestic" && fallbackProbes.filter(function (p) { return p.region; })[0];
+        if (!region && service.category === "domestic") probes = probes.concat(fallbackProbes);
+        if (!region && fallback) region = fallback.region;
         var legacyOnly = !region && !!legacy;
         // A legacy-domain result stays labelled; never silently claim it is the modern domain's exit.
         if (legacyOnly) region = legacy.region;
-        var support = regionSupport(service.id, region), state = web.state, label = web.message;
-        if (support.state === "supported") { state = "region_supported"; label = "🟢 地区支持"; }
-        else if (support.state === "unsupported") { state = "region_unsupported"; label = "🔴 地区不支持"; }
-        else if (support.state === "conditional") { state = "region_conditional"; label = "🟡 有条件支持"; }
-        if (web.state === "region_blocked" && !legacyOnly) { state = "region_blocked"; label = web.message; }
-        var message = label + "  " + formatRegion(region);
-        if (legacyOnly) message += "（旧域名）";
-        if (support.state !== "unknown" && ["challenge", "forbidden", "rate_limited", "timeout", "network_error", "server_error"].indexOf(web.state) >= 0) {
-          message += " · " + web.message.replace(/^[^ ]+ /, "");
-        }
-        return { id: service.id, name: service.name, state: state, message: message,
+        var support = regionSupport(service.id, region), state = web.state;
+        if (support.state === "supported") state = "region_supported";
+        else if (support.state === "unsupported") state = "region_unsupported";
+        else if (support.state === "conditional") state = "region_conditional";
+        if (web.state === "region_blocked" && !legacyOnly) state = "region_blocked";
+        var item = { id: service.id, name: service.name, category: service.category, state: state,
           region: region, region_support: support, access_state: web.state,
+          region_fallback: !!(region && !sameHost && fallback),
           legacy_region: legacy ? legacy.region : null, legacy_only: legacyOnly,
           region_mismatch: !!(sameHost && legacy && sameHost.region.country !== legacy.region.country), probes: probes };
+        item.message = formatLine(item);
+        return item;
       });
     });
   }
   function panel(results, options) {
-    var route = options.policy ? "指定策略：" + options.policy : "路径：Surge 当前分流规则";
+    options = options || {};
+    var policy = normalizePolicy(options.policy);
+    var route = policy ? "指定策略：" + policy : "国际：当前分流 · 国内：" + (domesticPolicy(options) || "当前分流");
+    var groups = GROUPS.map(function (group) {
+      var entries = results.filter(function (item) { return item.category === group.id; });
+      return entries.length ? group.name + "\n" + entries.map(function (item) {
+        return formatLine(item) + (item.region_mismatch ? "\n  旧域名：" + formatRegion(item.legacy_region) + "（出口不同）" : "");
+      }).join("\n") : "";
+    }).filter(Boolean);
     return {
       title: "AI 解锁与地区 · " + results.length + " 项",
-      content: route + "\n" + results.map(function (item) {
-        return item.name + "  " + item.message + (item.region_mismatch ? "\n  旧域名：" + formatRegion(item.legacy_region) + "（出口不同）" : "");
-      }).join("\n") + "\n地区支持按地区表判定；各域名分别检测。",
+      content: groups.join("\n\n") + "\n\n" + route +
+        (results.some(function (item) { return item.region_fallback; }) ? "\n国内地区缺失时使用同策略出口查询。" : ""),
       icon: options.icon || "brain.head.profile", "icon-color": options["icon-color"] || "#2E7D32"
     };
   }
   var api = { version: VERSION, services: SERVICES, parseArguments: parseArguments, classify: classify,
     selectServices: selectServices, checkAll: checkAll, panel: panel, parseTrace: parseTrace,
-    pageRegion: pageRegion, regionSupport: regionSupport, formatRegion: formatRegion, regionData: REGION_DATA };
+    pageRegion: pageRegion, regionSupport: regionSupport, formatRegion: formatRegion, formatLine: formatLine,
+    parseEgress: parseEgress, groups: GROUPS, regionData: REGION_DATA };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   if (typeof $httpClient !== "undefined" && typeof $done === "function") {
     var args = parseArguments(typeof $argument === "undefined" ? "" : $argument);
@@ -283,11 +367,12 @@
     var seconds = Number(args.timeout);
     if (!isFinite(seconds) || seconds < 3 || seconds > 8) seconds = 6;
     var options = {
-      services: args.services || "all", policy: args.policy || "", timeoutMs: seconds * 1000,
+      services: args.services || "all", policy: args.policy || "",
+      domesticPolicy: args.domestic_policy === undefined ? "DIRECT" : args.domestic_policy, timeoutMs: seconds * 1000,
       request: function (url, timeoutMs, policy, callback) {
         var request = { url: url, timeout: timeoutMs / 1000, "auto-redirect": false, "auto-cookie": false,
           headers: { Accept: "text/html,application/json;q=0.9,*/*;q=0.8", "Cache-Control": "no-cache",
-            "User-Agent": /\/cdn-cgi\/trace(?:\?|$)/.test(url) ? "Surge-AI-Service-Check/2.0" : "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36" } };
+            "User-Agent": /\/cdn-cgi\/trace(?:\?|$)/.test(url) ? "Surge-AI-Service-Check/3.0" : "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36" } };
         if (policy) request.policy = policy;
         $httpClient.get(request, function (error, response, body) {
           callback({ error: error ? String(error) : "", status: response && response.status,
@@ -298,7 +383,7 @@
     function fail(error) {
       $done({ title: "AI 服务检测", content: "检测未完成：" + String(error), icon: "exclamationmark.triangle" });
     }
-    try { checkAll(options).then(function (results) { $done(panel(results, args)); }, fail); }
+    try { checkAll(options).then(function (results) { $done(panel(results, { policy: options.policy, domesticPolicy: options.domesticPolicy, icon: args.icon, "icon-color": args["icon-color"] })); }, fail); }
     catch (error) { fail(error); }
   }
 })();

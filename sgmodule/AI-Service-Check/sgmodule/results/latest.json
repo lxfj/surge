@@ -1,17 +1,17 @@
 {
-  "schema_version": 2,
-  "script_version": "2.0.0",
+  "schema_version": 3,
+  "script_version": "3.0.0",
   "transport": "curl",
-  "generated_at": "2026-12-08T09:00:54.900Z",
-  "generated_at_hong_kong": "2026-12-08 17:00:54 +08:00",
-  "context": "当前执行电脑的 curl HTTP(S) 出口；未控制用户 Surge 节点；不跟随重定向，不登录，不携带 Cookie/API Key。",
-  "interpretation": "各 AI 使用自身域名的地区信息。地区支持对照官方国家/地区表；没有有效地区信息时保留未知；地区支持与网页风控分别记录。",
+  "generated_at": "2026-12-08T10:54:19.540Z",
+  "generated_at_hong_kong": "2026-12-08 18:54:19 +08:00",
+  "context": "当前执行电脑的 curl HTTP(S) 出口；未控制用户 Surge 节点。CLI 的 DIRECT 只绕过应用层代理环境变量，仍可能经过操作系统 VPN/TUN 或上游网关。",
+  "interpretation": "国际与国内分组；优先各 AI 自身地区信息。国内缺少地区时用 DIRECT 查询出口；来源与策略保存在 region，失败不猜测 CN。支持可指官方地区表支持或页面入口可达，访问异常单独记录。",
   "results": [
     {
       "id": "chatgpt",
       "name": "ChatGPT",
+      "category": "international",
       "state": "region_supported",
-      "message": "🟢 地区支持  🇺🇸 美国·US",
       "region": {
         "country": "US",
         "name": "美国",
@@ -26,6 +26,7 @@
         "checked": "2026-12-08"
       },
       "access_state": "reachable",
+      "region_fallback": false,
       "legacy_region": {
         "country": "US",
         "name": "美国",
@@ -45,8 +46,9 @@
           "message": "🟢 页面入口可达",
           "detail": "HTTP 200，标题识别到服务；未验证对话功能",
           "region": null,
+          "policy": "",
           "status": 200,
-          "duration_ms": 2663
+          "duration_ms": 2041
         },
         {
           "kind": "trace",
@@ -54,7 +56,7 @@
           "requested_url": "https://chatgpt.com/cdn-cgi/trace",
           "state": "trace_region",
           "message": "地区已识别",
-          "detail": "🇺🇸 美国·US",
+          "detail": "🇺🇸·US",
           "region": {
             "country": "US",
             "name": "美国",
@@ -63,8 +65,9 @@
             "domain": "chatgpt.com",
             "method": "same-host-cloudflare-trace"
           },
+          "policy": "",
           "status": 200,
-          "duration_ms": 1658
+          "duration_ms": 1263
         },
         {
           "kind": "legacy_trace",
@@ -72,7 +75,7 @@
           "requested_url": "http://chat.openai.com/cdn-cgi/trace",
           "state": "trace_region",
           "message": "地区已识别",
-          "detail": "🇺🇸 美国·US",
+          "detail": "🇺🇸·US",
           "region": {
             "country": "US",
             "name": "美国",
@@ -81,16 +84,18 @@
             "domain": "chat.openai.com",
             "method": "same-host-cloudflare-trace"
           },
+          "policy": "",
           "status": 200,
-          "duration_ms": 2088
+          "duration_ms": 1755
         }
-      ]
+      ],
+      "message": "🟢 ChatGPT 支持 🇺🇸·US"
     },
     {
       "id": "claude",
       "name": "Claude",
+      "category": "international",
       "state": "region_supported",
-      "message": "🟢 地区支持  🇺🇸 美国·US",
       "region": {
         "country": "US",
         "name": "美国",
@@ -105,6 +110,7 @@
         "checked": "2026-12-08"
       },
       "access_state": "auth_required",
+      "region_fallback": false,
       "legacy_region": null,
       "legacy_only": false,
       "region_mismatch": false,
@@ -117,8 +123,9 @@
           "message": "🟡 需要认证",
           "detail": "跳转到认证入口，未验证登录后的功能",
           "region": null,
+          "policy": "",
           "status": 302,
-          "duration_ms": 1295
+          "duration_ms": 999
         },
         {
           "kind": "trace",
@@ -126,7 +133,7 @@
           "requested_url": "https://claude.ai/cdn-cgi/trace",
           "state": "trace_region",
           "message": "地区已识别",
-          "detail": "🇺🇸 美国·US",
+          "detail": "🇺🇸·US",
           "region": {
             "country": "US",
             "name": "美国",
@@ -135,16 +142,18 @@
             "domain": "claude.ai",
             "method": "same-host-cloudflare-trace"
           },
+          "policy": "",
           "status": 200,
-          "duration_ms": 1016
+          "duration_ms": 1034
         }
-      ]
+      ],
+      "message": "🟢 Claude 支持（需登录） 🇺🇸·US"
     },
     {
       "id": "gemini",
       "name": "Gemini",
+      "category": "international",
       "state": "region_supported",
-      "message": "🟢 地区支持  🇺🇸 美国·US",
       "region": {
         "country": "US",
         "name": "美国",
@@ -159,6 +168,7 @@
         "checked": "2026-12-08"
       },
       "access_state": "unconfirmed",
+      "region_fallback": false,
       "legacy_region": null,
       "legacy_only": false,
       "region_mismatch": false,
@@ -178,16 +188,18 @@
             "domain": "gemini.google.com",
             "method": "gemini-page-gbar-country"
           },
+          "policy": "",
           "status": 200,
-          "duration_ms": 1618
+          "duration_ms": 1656
         }
-      ]
+      ],
+      "message": "⚪ Gemini 支持（待确认） 🇺🇸·US"
     },
     {
       "id": "copilot",
       "name": "Copilot",
+      "category": "international",
       "state": "network_error",
-      "message": "⚪ 连接失败  地区未知",
       "region": null,
       "region_support": {
         "state": "unknown",
@@ -195,6 +207,7 @@
         "checked": ""
       },
       "access_state": "network_error",
+      "region_fallback": false,
       "legacy_region": null,
       "legacy_only": false,
       "region_mismatch": false,
@@ -207,16 +220,18 @@
           "message": "⚪ 连接失败",
           "detail": "curl: (35) schannel: failed to receive handshake, SSL/TLS connection failed",
           "region": null,
+          "policy": "",
           "status": null,
-          "duration_ms": 132
+          "duration_ms": 150
         }
-      ]
+      ],
+      "message": "🔴 Copilot 连接失败 地区未知"
     },
     {
       "id": "perplexity",
       "name": "Perplexity",
+      "category": "international",
       "state": "challenge",
-      "message": "🟠 验证 / 风控  🇺🇸 美国·US",
       "region": {
         "country": "US",
         "name": "美国",
@@ -231,6 +246,7 @@
         "checked": ""
       },
       "access_state": "challenge",
+      "region_fallback": false,
       "legacy_region": null,
       "legacy_only": false,
       "region_mismatch": false,
@@ -243,6 +259,7 @@
           "message": "🟠 验证 / 风控",
           "detail": "Just a moment...",
           "region": null,
+          "policy": "",
           "status": 403,
           "duration_ms": 802
         },
@@ -252,7 +269,7 @@
           "requested_url": "https://www.perplexity.ai/cdn-cgi/trace",
           "state": "trace_region",
           "message": "地区已识别",
-          "detail": "🇺🇸 美国·US",
+          "detail": "🇺🇸·US",
           "region": {
             "country": "US",
             "name": "美国",
@@ -261,16 +278,18 @@
             "domain": "www.perplexity.ai",
             "method": "same-host-cloudflare-trace"
           },
+          "policy": "",
           "status": 200,
-          "duration_ms": 740
+          "duration_ms": 813
         }
-      ]
+      ],
+      "message": "🟠 Perplexity 需验证 🇺🇸·US"
     },
     {
       "id": "grok",
       "name": "Grok",
+      "category": "international",
       "state": "reachable",
-      "message": "🟢 页面入口可达  🇺🇸 美国·US",
       "region": {
         "country": "US",
         "name": "美国",
@@ -285,6 +304,7 @@
         "checked": ""
       },
       "access_state": "reachable",
+      "region_fallback": false,
       "legacy_region": null,
       "legacy_only": false,
       "region_mismatch": false,
@@ -297,8 +317,9 @@
           "message": "🟢 页面入口可达",
           "detail": "HTTP 200，标题识别到服务；未验证对话功能",
           "region": null,
+          "policy": "",
           "status": 200,
-          "duration_ms": 1874
+          "duration_ms": 2268
         },
         {
           "kind": "trace",
@@ -306,7 +327,7 @@
           "requested_url": "https://grok.com/cdn-cgi/trace",
           "state": "trace_region",
           "message": "地区已识别",
-          "detail": "🇺🇸 美国·US",
+          "detail": "🇺🇸·US",
           "region": {
             "country": "US",
             "name": "美国",
@@ -315,23 +336,34 @@
             "domain": "grok.com",
             "method": "same-host-cloudflare-trace"
           },
+          "policy": "",
           "status": 200,
-          "duration_ms": 830
+          "duration_ms": 874
         }
-      ]
+      ],
+      "message": "🟢 Grok 支持 🇺🇸·US"
     },
     {
       "id": "deepseek",
       "name": "DeepSeek",
+      "category": "domestic",
       "state": "reachable",
-      "message": "🟢 页面入口可达  地区未知",
-      "region": null,
+      "region": {
+        "country": "CN",
+        "name": "中国",
+        "flag": "🇨🇳",
+        "source": "https://myip.ipip.net/json",
+        "domain": "myip.ipip.net",
+        "method": "policy-egress-ipip",
+        "policy": "DIRECT"
+      },
       "region_support": {
         "state": "unknown",
         "source": "",
         "checked": ""
       },
       "access_state": "reachable",
+      "region_fallback": true,
       "legacy_region": null,
       "legacy_only": false,
       "region_mismatch": false,
@@ -344,8 +376,9 @@
           "message": "🟢 页面入口可达",
           "detail": "HTTP 200，标题识别到服务；未验证对话功能",
           "region": null,
+          "policy": "DIRECT",
           "status": 200,
-          "duration_ms": 182
+          "duration_ms": 178
         },
         {
           "kind": "trace",
@@ -355,23 +388,54 @@
           "message": "地区探针未返回有效信息",
           "detail": "该域名未返回可验证的地区信息",
           "region": null,
+          "policy": "DIRECT",
           "status": 200,
-          "duration_ms": 205
+          "duration_ms": 175
+        },
+        {
+          "kind": "egress",
+          "url": "https://myip.ipip.net/json",
+          "requested_url": "https://myip.ipip.net/json",
+          "state": "trace_region",
+          "message": "地区已识别",
+          "detail": "🇨🇳·CN",
+          "region": {
+            "country": "CN",
+            "name": "中国",
+            "flag": "🇨🇳",
+            "source": "https://myip.ipip.net/json",
+            "domain": "myip.ipip.net",
+            "method": "policy-egress-ipip",
+            "policy": "DIRECT"
+          },
+          "policy": "DIRECT",
+          "status": 200,
+          "duration_ms": 206
         }
-      ]
+      ],
+      "message": "🟢 DeepSeek 支持 🇨🇳·CN"
     },
     {
       "id": "kimi",
       "name": "Kimi",
+      "category": "domestic",
       "state": "reachable",
-      "message": "🟢 页面入口可达  地区未知",
-      "region": null,
+      "region": {
+        "country": "CN",
+        "name": "中国",
+        "flag": "🇨🇳",
+        "source": "https://myip.ipip.net/json",
+        "domain": "myip.ipip.net",
+        "method": "policy-egress-ipip",
+        "policy": "DIRECT"
+      },
       "region_support": {
         "state": "unknown",
         "source": "",
         "checked": ""
       },
       "access_state": "reachable",
+      "region_fallback": true,
       "legacy_region": null,
       "legacy_only": false,
       "region_mismatch": false,
@@ -384,8 +448,9 @@
           "message": "🟢 页面入口可达",
           "detail": "HTTP 200，标题识别到服务；未验证对话功能",
           "region": null,
+          "policy": "DIRECT",
           "status": 200,
-          "duration_ms": 312
+          "duration_ms": 330
         },
         {
           "kind": "trace",
@@ -395,56 +460,110 @@
           "message": "地区探针未返回有效信息",
           "detail": "该域名未返回可验证的地区信息",
           "region": null,
+          "policy": "DIRECT",
           "status": 302,
-          "duration_ms": 257
+          "duration_ms": 271
+        },
+        {
+          "kind": "egress",
+          "url": "https://myip.ipip.net/json",
+          "requested_url": "https://myip.ipip.net/json",
+          "state": "trace_region",
+          "message": "地区已识别",
+          "detail": "🇨🇳·CN",
+          "region": {
+            "country": "CN",
+            "name": "中国",
+            "flag": "🇨🇳",
+            "source": "https://myip.ipip.net/json",
+            "domain": "myip.ipip.net",
+            "method": "policy-egress-ipip",
+            "policy": "DIRECT"
+          },
+          "policy": "DIRECT",
+          "status": 200,
+          "duration_ms": 206
         }
-      ]
+      ],
+      "message": "🟢 Kimi 支持 🇨🇳·CN"
     },
     {
       "id": "qwen",
       "name": "Qwen",
-      "state": "network_error",
-      "message": "⚪ 连接失败  地区未知",
-      "region": null,
+      "category": "domestic",
+      "state": "reachable",
+      "region": {
+        "country": "CN",
+        "name": "中国",
+        "flag": "🇨🇳",
+        "source": "https://myip.ipip.net/json",
+        "domain": "myip.ipip.net",
+        "method": "policy-egress-ipip",
+        "policy": "DIRECT"
+      },
       "region_support": {
         "state": "unknown",
         "source": "",
         "checked": ""
       },
-      "access_state": "network_error",
+      "access_state": "reachable",
+      "region_fallback": true,
       "legacy_region": null,
       "legacy_only": false,
       "region_mismatch": false,
       "probes": [
         {
           "kind": "web",
-          "url": "https://chat.qwen.ai/",
-          "requested_url": "https://chat.qwen.ai/",
-          "state": "network_error",
-          "message": "⚪ 连接失败",
-          "detail": "curl: (35) schannel: failed to receive handshake, SSL/TLS connection failed",
+          "url": "https://www.qianwen.com/",
+          "requested_url": "https://www.qianwen.com/",
+          "state": "reachable",
+          "message": "🟢 页面入口可达",
+          "detail": "HTTP 200，标题识别到服务；未验证对话功能",
           "region": null,
-          "status": null,
-          "duration_ms": 46
+          "policy": "DIRECT",
+          "status": 200,
+          "duration_ms": 215
         },
         {
           "kind": "trace",
-          "url": "https://chat.qwen.ai/cdn-cgi/trace",
-          "requested_url": "https://chat.qwen.ai/cdn-cgi/trace",
+          "url": "https://www.qianwen.com/cdn-cgi/trace",
+          "requested_url": "https://www.qianwen.com/cdn-cgi/trace",
           "state": "trace_unavailable",
           "message": "地区探针未返回有效信息",
           "detail": "该域名未返回可验证的地区信息",
           "region": null,
+          "policy": "DIRECT",
+          "status": 404,
+          "duration_ms": 182
+        },
+        {
+          "kind": "egress",
+          "url": "https://myip.ipip.net/json",
+          "requested_url": "https://myip.ipip.net/json",
+          "state": "trace_region",
+          "message": "地区已识别",
+          "detail": "🇨🇳·CN",
+          "region": {
+            "country": "CN",
+            "name": "中国",
+            "flag": "🇨🇳",
+            "source": "https://myip.ipip.net/json",
+            "domain": "myip.ipip.net",
+            "method": "policy-egress-ipip",
+            "policy": "DIRECT"
+          },
+          "policy": "DIRECT",
           "status": 200,
-          "duration_ms": 1437
+          "duration_ms": 206
         }
-      ]
+      ],
+      "message": "🟢 Qwen 支持 🇨🇳·CN"
     },
     {
       "id": "mistral",
       "name": "Mistral Le Chat",
+      "category": "international",
       "state": "challenge",
-      "message": "🟠 验证 / 风控  🇺🇸 美国·US",
       "region": {
         "country": "US",
         "name": "美国",
@@ -459,6 +578,7 @@
         "checked": ""
       },
       "access_state": "challenge",
+      "region_fallback": false,
       "legacy_region": null,
       "legacy_only": false,
       "region_mismatch": false,
@@ -471,8 +591,9 @@
           "message": "🟠 验证 / 风控",
           "detail": "Just a moment...",
           "region": null,
+          "policy": "",
           "status": 403,
-          "duration_ms": 1284
+          "duration_ms": 1435
         },
         {
           "kind": "trace",
@@ -480,7 +601,7 @@
           "requested_url": "https://chat.mistral.ai/cdn-cgi/trace",
           "state": "trace_region",
           "message": "地区已识别",
-          "detail": "🇺🇸 美国·US",
+          "detail": "🇺🇸·US",
           "region": {
             "country": "US",
             "name": "美国",
@@ -489,16 +610,18 @@
             "domain": "chat.mistral.ai",
             "method": "same-host-cloudflare-trace"
           },
+          "policy": "",
           "status": 200,
-          "duration_ms": 1232
+          "duration_ms": 1291
         }
-      ]
+      ],
+      "message": "🟠 Mistral Le Chat 需验证 🇺🇸·US"
     },
     {
       "id": "meta",
       "name": "Meta AI",
+      "category": "international",
       "state": "forbidden",
-      "message": "🟠 访问被拒（403）  地区未知",
       "region": null,
       "region_support": {
         "state": "unknown",
@@ -506,6 +629,7 @@
         "checked": ""
       },
       "access_state": "forbidden",
+      "region_fallback": false,
       "legacy_region": null,
       "legacy_only": false,
       "region_mismatch": false,
@@ -518,23 +642,34 @@
           "message": "🟠 访问被拒（403）",
           "detail": "403 本身不能证明地区不支持",
           "region": null,
+          "policy": "",
           "status": 403,
-          "duration_ms": 999
+          "duration_ms": 1057
         }
-      ]
+      ],
+      "message": "🟠 Meta AI 403 地区未知"
     },
     {
       "id": "doubao",
       "name": "豆包",
+      "category": "domestic",
       "state": "reachable",
-      "message": "🟢 页面入口可达  地区未知",
-      "region": null,
+      "region": {
+        "country": "CN",
+        "name": "中国",
+        "flag": "🇨🇳",
+        "source": "https://myip.ipip.net/json",
+        "domain": "myip.ipip.net",
+        "method": "policy-egress-ipip",
+        "policy": "DIRECT"
+      },
       "region_support": {
         "state": "unknown",
         "source": "",
         "checked": ""
       },
       "access_state": "reachable",
+      "region_fallback": true,
       "legacy_region": null,
       "legacy_only": false,
       "region_mismatch": false,
@@ -547,8 +682,9 @@
           "message": "🟢 页面入口可达",
           "detail": "HTTP 200，标题识别到服务；未验证对话功能",
           "region": null,
+          "policy": "DIRECT",
           "status": 200,
-          "duration_ms": 1078
+          "duration_ms": 1149
         },
         {
           "kind": "trace",
@@ -558,10 +694,32 @@
           "message": "地区探针未返回有效信息",
           "detail": "该域名未返回可验证的地区信息",
           "region": null,
+          "policy": "DIRECT",
           "status": 200,
-          "duration_ms": 173
+          "duration_ms": 198
+        },
+        {
+          "kind": "egress",
+          "url": "https://myip.ipip.net/json",
+          "requested_url": "https://myip.ipip.net/json",
+          "state": "trace_region",
+          "message": "地区已识别",
+          "detail": "🇨🇳·CN",
+          "region": {
+            "country": "CN",
+            "name": "中国",
+            "flag": "🇨🇳",
+            "source": "https://myip.ipip.net/json",
+            "domain": "myip.ipip.net",
+            "method": "policy-egress-ipip",
+            "policy": "DIRECT"
+          },
+          "policy": "DIRECT",
+          "status": 200,
+          "duration_ms": 206
         }
-      ]
+      ],
+      "message": "🟢 豆包 支持 🇨🇳·CN"
     }
   ]
 }

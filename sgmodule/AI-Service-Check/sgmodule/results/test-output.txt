@@ -1,5 +1,8 @@
-
-> surge-ai-service-check@2.0.0 test
+> surge-ai-service-check@3.0.0 test
 > node sgmodule/tests/ai-service-check.test.js
 
-PASS: 12 services / 22 probes; US-to-JP changes, per-service routing, same-host trace, country policies, Gemini/Copilot regions, legacy mismatch, unknown guards, deadlines, concurrency, and Surge policies.
+PASS: 12 services / 22 base probes + up to 2 domestic egress lookups; exact line format, international/domestic groups, DIRECT and custom policies, shared fallback, non-CN direct exits, native-region priority, invalid-provider guards, connection colors, US/JP switching, legacy routing, deadlines, concurrency, and Surge adapter.
+
+node --check sgmodule/ai-service-check.js: PASS
+node --check sgmodule/tests/ai-service-check.test.js: PASS
+node --check sgmodule/tools/probe-ai-services.js: PASS

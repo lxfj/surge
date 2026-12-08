@@ -30,4 +30,12 @@ Gemini：解析该服务页面 this.gbar_.CONFIG 或 window.gbar_.CONFIG 中已�
 
 Copilot：读取该服务页面中的 RevIpCC。解析策略参考：https://github.com/1-stream/RegionRestrictionCheck/blob/main/check.sh 。本次电脑访问该站 TLS 失败，因此该解析只通过样例测试，实测结果保留失败。
 
-Surge 脚本接口：https://manual.nssurge.com/scripting/api.html 。默认不设置请求 policy，跟随 Surge 分流；用户指定策略时才设置 policy。Web 请求不自动跳转、不携带已有 Cookie。
+Surge 脚本接口：https://manual.nssurge.com/scripting/api.html 。3.0.0 国际请求默认不设置 policy，国内请求及地区补查默认显式设置 DIRECT。全局指定策略优先。Web 请求不自动跳转、不携带已有 Cookie；属性传递通过模拟运行时验证。
+
+## 3.0.0 国内出口补查
+
+- 主接口：https://myip.ipip.net/json 。本次实际响应结构为 ret=ok、data.ip 和 data.location 数组；地区根据 location 中的国家名称解析，省级字段对香港、澳门和台湾单独处理。
+- 备用接口：https://api.country.is/ 。实际响应结构包含 ip 和两字母 country；仅主接口无有效地区时使用。
+- Qwen 国内入口：https://www.qianwen.com/ 。本次页面 title 返回“千问-阿里 AI 助手”，沿用 qwen 服务 ID 与 Qwen 显示名称。
+
+两个地区接口都要求成功状态、有效字段与可识别国家；既不把任意 HTTP 200 当作地区，也不将 DIRECT 直接映射到 CN。备用地区只应用于国内分组中缺少自身地区的服务，在 JSON 中标记 policy-egress 方法与策略。本机 curl 检测四项国内入口可达，主地区查询返回中国；未保存响应中的出口 IP。CLI 不能控制用户 Surge 或绕过电脑操作系统 VPN/TUN。

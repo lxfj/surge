@@ -1,13 +1,13 @@
 #!name=AI 解锁与地区检测
-#!desc=按各项 AI 的实际分流检测出口地区、地区支持状态与访问风控；保留原 ChatGPT 旧域名检测，并提示新旧域名出口差异。
+#!desc=分为国际AI和国内AI；按连通图标、名称、支持状态、国旗和地区码显示。国际遵循分流，国内默认 DIRECT 并补查直连出口地区。
 #!category=Panel
-#!arguments=policy:none,services:all,timeout:6
-#!arguments-desc=policy 默认 none 跟随当前分流，或填写精确的节点/策略组名称；services 填 all 或 chatgpt|claude|gemini 等服务 ID；timeout 为单请求秒数（3–8）。
+#!arguments=policy:none,domestic_policy:DIRECT,services:all,timeout:6
+#!arguments-desc=policy 默认 none，国际遵循分流；国内使用 domestic_policy（默认 DIRECT），填 none 则遵循分流并停用跨域地区补查。显式 policy 优先作用于全部服务。services 填 all 或 chatgpt|claude 等 ID；timeout 单请求秒数（3–8）。
 
 [Panel]
 主流 AI 检测 = script-name=主流 AI 检测,update-interval=300
 
 [Script]
-主流 AI 检测 = type=generic,script-path=https://raw.githubusercontent.com/lxfj/surge/main/sgmodule/AI-Service-Check/sgmodule/ai-service-check.js?v=2.0.0,timeout=55,argument=policy={{{policy}}}&services={{{services}}}&timeout={{{timeout}}}
+主流 AI 检测 = type=generic,script-path=https://raw.githubusercontent.com/lxfj/surge/main/sgmodule/AI-Service-Check/sgmodule/ai-service-check.js?v=3.0.0,timeout=70,argument=policy={{{policy}}}&domestic_policy={{{domestic_policy}}}&services={{{services}}}&timeout={{{timeout}}}
 
 

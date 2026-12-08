@@ -1,0 +1,18 @@
+国际AI
+🟢 ChatGPT 支持 🇺🇸·US
+🟢 Claude 支持 🇸🇬·SG
+🟢 Gemini 支持 🇺🇸·US
+🟢 Copilot 支持 🇺🇸·US
+🟢 Perplexity 支持 🇺🇸·US
+🟢 Grok 支持 🇺🇸·US
+🟢 Mistral Le Chat 支持 🇫🇷·FR
+🟢 Meta AI 支持 地区未知
+
+国内AI
+🟢 DeepSeek 支持 🇨🇳·CN
+🟢 Kimi 支持 🇨🇳·CN
+🟢 Qwen 支持 🇨🇳·CN
+🟢 豆包 支持 🇨🇳·CN
+
+国际：当前分流 · 国内：DIRECT
+国内地区缺失时使用同策略出口查询。

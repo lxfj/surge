@@ -7,12 +7,16 @@ const cases=[];
 function response(status,body,headers){return {status,body:body||"",headers:headers||{}};}
 function trace(host,code,colo){return response(200,"h="+host+"\nip=203.0.113.10\nts=123456\nloc="+code+"\ncolo="+(colo||"LAX")+"\nwarp=off\n");}
 function gemini(code){const row=[];row[1]="www.gstatic.com";row[19]=code;return response(200,'<title>Google Gemini</title><script>;this.gbar_={CONFIG:'+JSON.stringify([[row]])+',};</script>');}
+const ipipUrl="https://myip.ipip.net/json",countryUrl="https://api.country.is/";
+function ipip(name,province){return response(200,JSON.stringify({ret:"ok",data:{ip:"203.0.113.10",location:[name,province||"","","",""]}}));}
 function transport(routes,overrides,record){
   return function(url,timeout,policy,callback){
     if(record)record.push({url,timeout,policy});
     const parsed=new URL(url),service=checker.services.find(s=>new URL(s.url).hostname===parsed.hostname);
     let answer;
     if(overrides&&Object.prototype.hasOwnProperty.call(overrides,url))answer=overrides[url];
+    else if(url===ipipUrl)answer=ipip("中国");
+    else if(url===countryUrl)answer=response(200,'{"ip":"203.0.113.10","country":"CN"}');
     else if(parsed.pathname==="/cdn-cgi/trace")answer=routes[parsed.hostname]?trace(parsed.hostname,routes[parsed.hostname]):response(404,"<title>Not found</title>");
     else if(service&&service.id==="gemini")answer=gemini("USA");
     else if(service&&service.id==="copilot")answer=response(200,'<title>Copilot</title><script>var x={RevIpCC:"us"};</script>');
@@ -32,13 +36,16 @@ function surge(argument,routes){
   });
 }
 async function main(){
-  assert.equal(checker.version,"2.0.0");assert.equal(checker.services.length,12);
+  assert.equal(checker.version,"3.0.0");assert.equal(checker.services.length,12);
+  assert.equal(checker.services.filter(s=>s.category==="international").length,8);
+  assert.deepEqual(checker.services.filter(s=>s.category==="domestic").map(s=>s.id),["deepseek","kimi","qwen","doubao"]);
   assert.deepEqual(checker.parseArguments("policy=Proxy%20A&services=chatgpt%7Cclaude"),{policy:"Proxy A",services:"chatgpt|claude"});
   assert.throws(()=>checker.selectServices("unknown"),/未知服务/);
   const defaults={},declaration=/^#!arguments=(.+)$/m.exec(moduleText);assert.ok(declaration);
   declaration[1].trim().split(",").forEach(item=>{const i=item.indexOf(":");assert.ok(i>0&&item.slice(i+1).trim(),"empty module argument default");defaults[item.slice(0,i)]=item.slice(i+1);});
   const defaultArgument=/,argument=([^\r\n]+)/.exec(moduleText)[1].replace(/\{\{\{([^}]+)\}\}\}/g,(_,key)=>{assert.ok(Object.prototype.hasOwnProperty.call(defaults,key));return defaults[key];});
   assert.equal(defaults.policy,"none");
+  assert.equal(defaults.domestic_policy,"DIRECT");
   const traceUrl="https://chatgpt.com/cdn-cgi/trace";
   assert.equal(checker.parseTrace(trace("chatgpt.com","JP","LAX"),traceUrl).country,"JP","loc, not CDN colo, determines the country");
   assert.equal(checker.parseTrace(trace("other.example","US"),traceUrl),null,"reject trace from a different host");
@@ -58,9 +65,9 @@ async function main(){
   assert.equal(checker.classify({},response(403,"<title>Just a moment...</title>")).state,"challenge");
   assert.equal(checker.classify({},response(302,"",{Location:"https://accounts.google.com/"})).state,"auth_required");
   const us=await check("chatgpt",{"chatgpt.com":"US","chat.openai.com":"US"});
-  assert.equal(us[0].region.country,"US");assert.equal(us[0].state,"region_supported");assert.ok(us[0].message.includes("美国·US"));snapshot("ChatGPT 美国出口",us);
+  assert.equal(us[0].region.country,"US");assert.equal(us[0].state,"region_supported");assert.equal(us[0].message,"🟢 ChatGPT 支持 🇺🇸·US");snapshot("ChatGPT 美国出口与精确行格式",us);
   const jp=await check("chatgpt",{"chatgpt.com":"JP","chat.openai.com":"JP"});
-  assert.equal(jp[0].region.country,"JP");assert.ok(!jp[0].message.includes("美国"));snapshot("切换节点后 ChatGPT 日本出口",jp);
+  assert.equal(jp[0].region.country,"JP");assert.equal(jp[0].message,"🟢 ChatGPT 支持 🇯🇵·JP");snapshot("切换节点后 ChatGPT 日本出口",jp);
   const split=await check("chatgpt|claude",{"chatgpt.com":"US","chat.openai.com":"US","claude.ai":"SG"});
   assert.deepEqual(split.map(r=>r.region.country),["US","SG"]);snapshot("不同 AI 按分流分别走美国和新加坡",split);
   const china=await check("chatgpt",{"chatgpt.com":"CN","chat.openai.com":"CN"});assert.equal(china[0].state,"region_unsupported");snapshot("中国出口不在 ChatGPT 支持地区表",china);
@@ -74,6 +81,32 @@ async function main(){
   assert.equal(redirected[0].region,null,"do not switch to a different host to obtain a convenient country");
   const blocked=await check("chatgpt",{"chatgpt.com":"US"},{"https://chatgpt.com/":response(403,'{"error":{"code":"unsupported_country"}}')});assert.equal(blocked[0].state,"region_blocked");snapshot("服务明确拒绝优先于地区表",blocked);
   const risk=await check("chatgpt",{"chatgpt.com":"US"},{"https://chatgpt.com/":response(403,"Forbidden")});assert.equal(risk[0].region_support.state,"supported");assert.equal(risk[0].access_state,"forbidden");assert.ok(risk[0].message.includes("403"));snapshot("地区支持和 403 风控分别显示",risk);
+  assert.equal(risk[0].message,"🟠 ChatGPT 支持（403） 🇺🇸·US");
+  const offline=await check("chatgpt",{"chatgpt.com":"US"},{"https://chatgpt.com/":{error:"timeout"}});
+  assert.equal(offline[0].message,"🔴 ChatGPT 支持（超时） 🇺🇸·US","a supported country cannot turn a failed connection green");
+  const domesticRecord=[],domestic=await check("deepseek|kimi|qwen|doubao",{},null,{request:transport({},null,domesticRecord)});
+  assert.ok(domestic.every(r=>r.region.country==="CN"&&r.region_fallback&&r.region.policy==="DIRECT"));
+  assert.equal(domestic[0].message,"🟢 DeepSeek 支持 🇨🇳·CN");
+  assert.ok(domesticRecord.every(r=>r.policy==="DIRECT"));
+  assert.equal(domesticRecord.filter(r=>r.url===ipipUrl).length,1,"share one direct-exit lookup across domestic services");
+  assert.equal(domesticRecord.filter(r=>r.url===countryUrl).length,0,"use secondary provider only after failure");
+  snapshot("国内四项共用已查询的 DIRECT 中国出口",domestic);
+  const hk=await check("deepseek",{},{[ipipUrl]:ipip("中国","香港")});assert.equal(hk[0].region.country,"HK");
+  const sg=await check("deepseek",{},{[ipipUrl]:ipip("新加坡")});assert.equal(sg[0].message,"🟢 DeepSeek 支持 🇸🇬·SG","DIRECT must not be hardcoded as CN");snapshot("DIRECT 实际出口新加坡",sg);
+  const nativeRecord=[],native=await check("deepseek",{"chat.deepseek.com":"JP"},null,{request:transport({"chat.deepseek.com":"JP"},null,nativeRecord)});
+  assert.equal(native[0].region.country,"JP");assert.equal(native[0].region_fallback,false);assert.ok(!nativeRecord.some(r=>r.url===ipipUrl));
+  const mix=await check("deepseek|kimi",{"chat.deepseek.com":"JP"});assert.equal(mix[0].region.country,"JP");assert.equal(mix[1].region.country,"CN");
+  const secondary=await check("kimi",{},{[ipipUrl]:response(200,"<html>中国</html>"),[countryUrl]:response(200,'{"ip":"203.0.113.10","country":"US"}')});assert.equal(secondary[0].region.country,"US");assert.equal(secondary[0].region.method,"policy-egress-country-is");snapshot("主地区查询失败后备用接口返回美国",secondary);
+  const invalid=await check("kimi",{},{[ipipUrl]:response(403,ipip("中国").body),[countryUrl]:response(200,'{"ip":"203.0.113.10","country":"XX"}')});assert.equal(invalid[0].region,null);snapshot("备用查询也无有效地区时保持未知",invalid);
+  assert.equal(checker.parseEgress(response(200,'{"country":"CN"}'),{url:countryUrl,provider:"country-is"},"DIRECT"),null);
+  assert.ok(!JSON.stringify(domestic).includes("203.0.113.10"),"do not persist egress IPs");
+  const noFallbackRecord=[],followRules=await check("deepseek",{},null,{domesticPolicy:"none",request:transport({},null,noFallbackRecord)});
+  assert.equal(followRules[0].region,null);assert.ok(noFallbackRecord.every(r=>r.policy===""));assert.ok(!noFallbackRecord.some(r=>r.url===ipipUrl));
+  const grouped=checker.panel(us.concat(domestic,split.slice(1)),{}).content;
+  assert.ok(grouped.startsWith("国际AI\n🟢 ChatGPT 支持 🇺🇸·US"));
+  assert.ok(grouped.indexOf("Claude")<grouped.indexOf("\n\n国内AI\n"));
+  assert.ok(grouped.includes("\n\n国内AI\n🟢 DeepSeek 支持 🇨🇳·CN"));
+  assert.ok(!checker.panel(domestic,{}).content.includes("国际AI\n"),"omit empty categories for filtered checks");
   const pages=await check("gemini|copilot|meta",{});assert.equal(pages[0].region.country,"US");assert.equal(pages[1].region.country,"US");assert.equal(pages[2].region,null);snapshot("Gemini 和 Copilot 使用各自页面地区",pages);
   let active=0,maximum=0;const record=[],base=transport({"chatgpt.com":"US","chat.openai.com":"US","claude.ai":"JP"},null,record);
   const ordered=await checker.checkAll({services:"chatgpt|claude",concurrency:2,timeoutMs:100,request(url,timeout,policy,cb){active++;maximum=Math.max(maximum,active);base(url,timeout,policy,r=>setTimeout(()=>{active--;cb(r);cb(response(500));},2));}});
@@ -81,13 +114,19 @@ async function main(){
   assert.ok(record.every(r=>/^(chatgpt\.com|chat\.openai\.com|claude\.ai)$/.test(new URL(r.url).hostname)));
   const deadline=await checker.checkAll({services:"gemini",timeoutMs:15,request(){}});assert.equal(deadline[0].access_state,"timeout");
   const exception=await checker.checkAll({services:"gemini",timeoutMs:100,request(){throw new Error("transport failure");}});assert.equal(exception[0].access_state,"network_error");
-  const adapted=await surge(defaultArgument,{"chatgpt.com":"US","chat.openai.com":"US","claude.ai":"SG"});assert.equal(adapted.requests.length,22);
-  assert.ok(adapted.requests.every(r=>!Object.prototype.hasOwnProperty.call(r,"policy")),"defaults must follow current Surge rules");
-  assert.ok(adapted.requests.every(r=>r["auto-redirect"]===false&&r["auto-cookie"]===false));assert.ok(adapted.output.content.includes("美国·US"));assert.ok(adapted.output.content.includes("新加坡·SG"));
+  const adapted=await surge(defaultArgument,{"chatgpt.com":"US","chat.openai.com":"US","claude.ai":"SG"});assert.equal(adapted.requests.length,23);
+  const directHosts=new Set(["chat.deepseek.com","www.kimi.com","www.qianwen.com","www.doubao.com","myip.ipip.net","api.country.is"]);
+  assert.ok(adapted.requests.every(r=>directHosts.has(new URL(r.url).hostname)?r.policy==="DIRECT":!Object.prototype.hasOwnProperty.call(r,"policy")),"international requests follow rules; domestic and egress requests explicitly use DIRECT");
+  assert.ok(adapted.requests.every(r=>r["auto-redirect"]===false&&r["auto-cookie"]===false));assert.ok(adapted.output.content.includes("🇺🇸·US"));assert.ok(adapted.output.content.includes("🇸🇬·SG"));
+  assert.ok(adapted.output.content.includes("国内AI\n🟢 DeepSeek 支持 🇨🇳·CN"));
+  const selectedDomestic=await surge("services=deepseek&policy=Proxy%20A",{});assert.ok(selectedDomestic.requests.every(r=>r.policy==="Proxy A"),"global explicit policy also applies to domestic fallback");
+  const customDomestic=await surge("services=kimi&domestic_policy=Domestic%20Group",{});assert.ok(customDomestic.requests.every(r=>r.policy==="Domestic Group"));assert.ok(customDomestic.output.content.includes("国内：Domestic Group"));
+  const rulesDomestic=await surge("services=kimi&domestic_policy=none",{});assert.equal(rulesDomestic.requests.length,2);assert.ok(rulesDomestic.requests.every(r=>!Object.prototype.hasOwnProperty.call(r,"policy")));assert.ok(rulesDomestic.output.content.includes("地区未知"));
   const selected=await surge("services=chatgpt&policy=Proxy%20A&timeout=3",{"chatgpt.com":"JP","chat.openai.com":"JP"});assert.ok(selected.requests.every(r=>r.policy==="Proxy A"&&r.timeout===3));assert.ok(selected.output.content.includes("指定策略：Proxy A"));
   const upper=await surge("services=claude&policy=NONE",{"claude.ai":"SG"});assert.ok(upper.requests.every(r=>!Object.prototype.hasOwnProperty.call(r,"policy")));
   const budget=await surge("services=claude&timeout=10",{"claude.ai":"SG"});assert.ok(budget.requests.every(r=>r.timeout===6),"keep the all-service run within the module deadline");
   fs.writeFileSync(path.join(__dirname,"..","results","regression-cases.json"),JSON.stringify({script_version:checker.version,context:"模拟数据回归测试，不是用户 Surge 节点实测。",cases},null,2)+"\n");
-  console.log("PASS: 12 services / 22 probes; US-to-JP changes, per-service routing, same-host trace, country policies, Gemini/Copilot regions, legacy mismatch, unknown guards, deadlines, concurrency, and Surge policies.");
+  fs.writeFileSync(path.join(__dirname,"..","results","panel-example.txt"),checker.panel((await check("all",{"chatgpt.com":"US","chat.openai.com":"US","claude.ai":"SG","www.perplexity.ai":"US","grok.com":"US","chat.mistral.ai":"FR"})),{}).content+"\n");
+  console.log("PASS: 12 services / 22 base probes + up to 2 domestic egress lookups; exact line format, international/domestic groups, DIRECT and custom policies, shared fallback, non-CN direct exits, native-region priority, invalid-provider guards, connection colors, US/JP switching, legacy routing, deadlines, concurrency, and Surge adapter.");
 }
 main().catch(error=>{console.error(error.stack||error);process.exitCode=1;});
