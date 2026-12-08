@@ -1,0 +1,223 @@
+{
+  "schema_version": 1,
+  "script_version": "1.0.0",
+  "generated_at": "2026-12-08T06:08:23.342Z",
+  "generated_at_hong_kong": "2026-12-08 14:08:23 +08:00",
+  "context": "当前执行电脑的 Node.js HTTPS 出口；未控制用户 Surge 节点；不跟随重定向，不登录，不携带 Cookie/API Key。",
+  "interpretation": "只记录服务入口与明确拒绝信号，不能据此宣称完整解锁。ChatGPT 合规端点无拒绝不证明对话/API 权限。",
+  "results": [
+    {
+      "id": "chatgpt",
+      "name": "ChatGPT",
+      "state": "region_probe_no_error",
+      "message": "🟢 合规探针未报地区拒绝；页面入口可达",
+      "probes": [
+        {
+          "kind": "web",
+          "url": "https://chatgpt.com/",
+          "state": "reachable",
+          "message": "🟢 页面入口可达",
+          "detail": "HTTP 200，标题识别到服务；未验证对话功能",
+          "status": 200,
+          "duration_ms": 1933
+        },
+        {
+          "kind": "region",
+          "url": "https://api.openai.com/compliance/cookie_requirements",
+          "state": "region_probe_no_error",
+          "message": "🟢 合规探针未报地区拒绝",
+          "detail": "官方合规端点未返回地区拒绝；不证明账号资格或对话/API 权限",
+          "status": 200,
+          "duration_ms": 1133
+        }
+      ]
+    },
+    {
+      "id": "claude",
+      "name": "Claude",
+      "state": "challenge",
+      "message": "🟠 验证 / 风控",
+      "probes": [
+        {
+          "kind": "web",
+          "url": "https://claude.ai/",
+          "state": "challenge",
+          "message": "🟠 验证 / 风控",
+          "detail": "Just a moment...",
+          "status": 403,
+          "duration_ms": 865
+        }
+      ]
+    },
+    {
+      "id": "gemini",
+      "name": "Gemini",
+      "state": "unconfirmed",
+      "message": "⚪ 未能确认",
+      "probes": [
+        {
+          "kind": "web",
+          "url": "https://gemini.google.com/",
+          "state": "unconfirmed",
+          "message": "⚪ 未能确认",
+          "detail": "HTTP 200，未识别服务标题（可能是空响应、通用页或新版网页）",
+          "status": 200,
+          "duration_ms": 1899
+        }
+      ]
+    },
+    {
+      "id": "copilot",
+      "name": "Copilot",
+      "state": "network_error",
+      "message": "⚪ 连接失败",
+      "probes": [
+        {
+          "kind": "web",
+          "url": "https://copilot.microsoft.com/",
+          "state": "network_error",
+          "message": "⚪ 连接失败",
+          "detail": "Client network socket disconnected before secure TLS connection was established",
+          "status": null,
+          "duration_ms": 99
+        }
+      ]
+    },
+    {
+      "id": "perplexity",
+      "name": "Perplexity",
+      "state": "challenge",
+      "message": "🟠 验证 / 风控",
+      "probes": [
+        {
+          "kind": "web",
+          "url": "https://www.perplexity.ai/",
+          "state": "challenge",
+          "message": "🟠 验证 / 风控",
+          "detail": "Just a moment...",
+          "status": 403,
+          "duration_ms": 534
+        }
+      ]
+    },
+    {
+      "id": "grok",
+      "name": "Grok",
+      "state": "reachable",
+      "message": "🟢 页面入口可达",
+      "probes": [
+        {
+          "kind": "web",
+          "url": "https://grok.com/",
+          "state": "reachable",
+          "message": "🟢 页面入口可达",
+          "detail": "HTTP 200，标题识别到服务；未验证对话功能",
+          "status": 200,
+          "duration_ms": 2349
+        }
+      ]
+    },
+    {
+      "id": "deepseek",
+      "name": "DeepSeek",
+      "state": "reachable",
+      "message": "🟢 页面入口可达",
+      "probes": [
+        {
+          "kind": "web",
+          "url": "https://chat.deepseek.com/",
+          "state": "reachable",
+          "message": "🟢 页面入口可达",
+          "detail": "HTTP 200，标题识别到服务；未验证对话功能",
+          "status": 200,
+          "duration_ms": 130
+        }
+      ]
+    },
+    {
+      "id": "kimi",
+      "name": "Kimi",
+      "state": "reachable",
+      "message": "🟢 页面入口可达",
+      "probes": [
+        {
+          "kind": "web",
+          "url": "https://www.kimi.com/",
+          "state": "reachable",
+          "message": "🟢 页面入口可达",
+          "detail": "HTTP 200，标题识别到服务；未验证对话功能",
+          "status": 200,
+          "duration_ms": 292
+        }
+      ]
+    },
+    {
+      "id": "qwen",
+      "name": "Qwen",
+      "state": "reachable",
+      "message": "🟢 页面入口可达",
+      "probes": [
+        {
+          "kind": "web",
+          "url": "https://chat.qwen.ai/",
+          "state": "reachable",
+          "message": "🟢 页面入口可达",
+          "detail": "HTTP 200，标题识别到服务；未验证对话功能",
+          "status": 200,
+          "duration_ms": 573
+        }
+      ]
+    },
+    {
+      "id": "mistral",
+      "name": "Mistral Le Chat",
+      "state": "challenge",
+      "message": "🟠 验证 / 风控",
+      "probes": [
+        {
+          "kind": "web",
+          "url": "https://chat.mistral.ai/",
+          "state": "challenge",
+          "message": "🟠 验证 / 风控",
+          "detail": "Just a moment...",
+          "status": 403,
+          "duration_ms": 866
+        }
+      ]
+    },
+    {
+      "id": "meta",
+      "name": "Meta AI",
+      "state": "forbidden",
+      "message": "🟠 访问被拒（403）",
+      "probes": [
+        {
+          "kind": "web",
+          "url": "https://www.meta.ai/",
+          "state": "forbidden",
+          "message": "🟠 访问被拒（403）",
+          "detail": "403 本身不能证明地区不支持",
+          "status": 403,
+          "duration_ms": 698
+        }
+      ]
+    },
+    {
+      "id": "doubao",
+      "name": "豆包",
+      "state": "reachable",
+      "message": "🟢 页面入口可达",
+      "probes": [
+        {
+          "kind": "web",
+          "url": "https://www.doubao.com/chat/",
+          "state": "reachable",
+          "message": "🟢 页面入口可达",
+          "detail": "HTTP 200，标题识别到服务；未验证对话功能",
+          "status": 200,
+          "duration_ms": 1035
+        }
+      ]
+    }
+  ]
+}

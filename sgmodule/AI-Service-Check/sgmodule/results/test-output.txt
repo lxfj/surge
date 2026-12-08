@@ -1,0 +1,5 @@
+
+> surge-ai-service-check@1.0.0 test
+> node sgmodule/tests/ai-service-check.test.js
+
+PASS: 12 services, 13 probes; status evidence, false-positive guards, ordered results, bounded concurrency, and Surge adapter.

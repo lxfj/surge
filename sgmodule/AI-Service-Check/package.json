@@ -1,0 +1,13 @@
+{
+  "name": "surge-ai-service-check",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Surge AI service entry-point checks with reproducible test reports",
+  "scripts": {
+    "test": "node sgmodule/tests/ai-service-check.test.js",
+    "probe": "node sgmodule/tools/probe-ai-services.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
