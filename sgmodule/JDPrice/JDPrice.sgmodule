@@ -8,7 +8,7 @@
 # Loon 原版（小白脸、灰灰） https://raw.githubusercontent.com/mw418/Loon/main/plugin/jd_price.plugin
 # Surge iOS 5.11+ / Mac 5.7+。上游脚本固定到已核对的版本。
 [Script]
-#!REQUIREMENT ('{{{setup}}}'=='true') JDPrice-Setup = type=http-request,pattern=^https://apapia-sqk-weblogic\.manmanbuy\.com/baoliao/center/menu(?:\?.*)?$,requires-body=true,max-size=65536,timeout=5,script-path=https://raw.githubusercontent.com/lxfj/surge/main/sgmodule/JDPrice.js
+#!REQUIREMENT ('{{{setup}}}'=='true') JDPrice-Setup = type=http-request,pattern=^https://apapia-sqk-weblogic\.manmanbuy\.com/baoliao/center/menu(?:\?.*)?$,requires-body=true,max-size=65536,timeout=5,script-path=https://raw.githubusercontent.com/lxfj/surge/main/sgmodule/JDPrice/JDPrice.js
 #!REQUIREMENT ('{{{mode}}}'=='chart') JDPrice-Chart = type=http-response,pattern=^https://in\.m\.jd\.com/product/graphext/\d+\.html(?:\?.*)?$,requires-body=true,max-size=4194304,timeout=30,argument=chart,script-path=https://raw.githubusercontent.com/mw418/Loon/056068ea8f2c474ac93778b4b4cea72bfee09b14/script/jd_price2.js
 #!REQUIREMENT ('{{{mode}}}'=='helper') JDPrice-Helper = type=http-response,pattern=^https://in\.m\.jd\.com/product/graphext/\d+\.html(?:\?.*)?$,requires-body=true,max-size=4194304,timeout=60,argument=disable_notice=false,script-path=https://raw.githubusercontent.com/githubdulong/Script/703861a605bde7f54a060b0f6e2aaab7f7f320ba/jd_price1.js
 #!REQUIREMENT ('{{{mode}}}'=='original') JDPrice-Original = type=http-response,pattern=^https://in\.m\.jd\.com/product/graphext/\d+\.html(?:\?.*)?$,requires-body=true,max-size=4194304,timeout=60,engine=webview,script-path=https://raw.githubusercontent.com/wf021325/qx/cfcf6365f7bc9bc0cdae2538594ca04c96b2c3f0/js/jd_price.js
