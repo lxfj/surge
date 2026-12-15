@@ -1,0 +1,10 @@
+#!name=JDPrice 原始版
+#!desc=在京东商品图文详情页使用原始版历史价格展示。
+#!category=购物
+#!requirement=CORE_VERSION>=22
+
+[Script]
+JDPrice-Original = type=http-response,pattern=^https?://(?:lite-)?in\.m\.jd\.com/product/graphext/\d+\.html(?:\?.*)?$,requires-body=true,max-size=-1,timeout=60,engine=webview,script-path=https://raw.githubusercontent.com/wf021325/qx/cfcf6365f7bc9bc0cdae2538594ca04c96b2c3f0/js/jd_price.js
+
+[MITM]
+hostname = %APPEND% in.m.jd.com, lite-in.m.jd.com, apapia-sqk-weblogic.manmanbuy.com

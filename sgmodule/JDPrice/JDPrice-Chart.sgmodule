@@ -1,0 +1,10 @@
+#!name=JDPrice 折线图
+#!desc=在京东商品图文详情页插入历史价格折线图和价格表。
+#!category=购物
+#!requirement=CORE_VERSION>=22
+
+[Script]
+JDPrice-Chart = type=http-response,pattern=^https?://(?:lite-)?in\.m\.jd\.com/product/graphext/\d+\.html(?:\?.*)?$,requires-body=true,max-size=-1,timeout=60,argument=chart,script-path=https://raw.githubusercontent.com/mw418/Loon/056068ea8f2c474ac93778b4b4cea72bfee09b14/script/jd_price2.js
+
+[MITM]
+hostname = %APPEND% in.m.jd.com, lite-in.m.jd.com, apapia-sqk-weblogic.manmanbuy.com

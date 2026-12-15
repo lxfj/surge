@@ -1,0 +1,10 @@
+#!name=JDPrice 通知版
+#!desc=打开京东商品图文详情时发送历史价格摘要通知，不修改页面内容。
+#!category=购物
+#!requirement=CORE_VERSION>=22
+
+[Script]
+JDPrice-Notice = type=http-request,pattern=^https?://(?:lite-)?in\.m\.jd\.com/product/graphext/\d+\.html(?:\?.*)?$,timeout=30,engine=webview,script-path=https://raw.githubusercontent.com/mw418/Loon/fd8a70027d4636e07206a8b473a1e93802a61c1e/script/jd_price.js
+
+[MITM]
+hostname = %APPEND% in.m.jd.com, lite-in.m.jd.com, apapia-sqk-weblogic.manmanbuy.com

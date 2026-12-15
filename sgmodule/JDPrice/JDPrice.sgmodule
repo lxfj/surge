@@ -1,22 +1,10 @@
 #!name=JDPrice
-#!desc=京东比价。首次打开慢慢买 App → 我的（无需登录），收到初始化成功通知后，打开京东商品的图文详情查看历史价格。需要开启脚本和 MitM 并信任证书。
+#!desc=JDPrice 初始化与 MITM 主机配置。开启后前往慢慢买 App「我的」获取比价设备标识。
 #!category=购物
 #!requirement=CORE_VERSION>=22
-#!arguments=mode:chart,popup:false,hide_table:false,setup:true
-#!arguments-desc=mode 选择页内样式，chart 折线图，helper 京东助手（关闭返利通知），original 原始版，off 关闭页内比价。\npopup 填 true 开启独立通知。hide_table 填 true 隐藏折线图下方的表格。\nsetup 首次使用保持 true，初始化后可改 false。切换设备或需要更新时重新开启。
 
-# Loon 原版（小白脸、灰灰） https://raw.githubusercontent.com/mw418/Loon/main/plugin/jd_price.plugin
-# Surge iOS 5.11+ / Mac 5.7+。上游脚本固定到已核对的版本。
 [Script]
-#!REQUIREMENT ('{{{setup}}}'=='true') JDPrice-Setup = type=http-request,pattern=^https://apapia-sqk-weblogic\.manmanbuy\.com/baoliao/center/menu(?:\?.*)?$,requires-body=true,max-size=65536,timeout=5,script-path=https://raw.githubusercontent.com/lxfj/surge/main/sgmodule/JDPrice/JDPrice.js
-#!REQUIREMENT ('{{{mode}}}'=='chart') JDPrice-Chart = type=http-response,pattern=^https://in\.m\.jd\.com/product/graphext/\d+\.html(?:\?.*)?$,requires-body=true,max-size=4194304,timeout=30,argument=chart,script-path=https://raw.githubusercontent.com/mw418/Loon/056068ea8f2c474ac93778b4b4cea72bfee09b14/script/jd_price2.js
-#!REQUIREMENT ('{{{mode}}}'=='helper') JDPrice-Helper = type=http-response,pattern=^https://in\.m\.jd\.com/product/graphext/\d+\.html(?:\?.*)?$,requires-body=true,max-size=4194304,timeout=60,argument=disable_notice=false,script-path=https://raw.githubusercontent.com/githubdulong/Script/703861a605bde7f54a060b0f6e2aaab7f7f320ba/jd_price1.js
-#!REQUIREMENT ('{{{mode}}}'=='original') JDPrice-Original = type=http-response,pattern=^https://in\.m\.jd\.com/product/graphext/\d+\.html(?:\?.*)?$,requires-body=true,max-size=4194304,timeout=60,engine=webview,script-path=https://raw.githubusercontent.com/wf021325/qx/cfcf6365f7bc9bc0cdae2538594ca04c96b2c3f0/js/jd_price.js
-#!REQUIREMENT ('{{{popup}}}'=='true') JDPrice-Popup = type=http-request,pattern=^https://in\.m\.jd\.com/product/graphext/\d+\.html(?:\?.*)?$,timeout=15,engine=webview,script-path=https://raw.githubusercontent.com/mw418/Loon/fd8a70027d4636e07206a8b473a1e93802a61c1e/script/jd_price.js
-
-# Surge 的 $argument 为字符串。先写入样式，供上游折线脚本生成的表格使用。
-[Body Rewrite]
-#!REQUIREMENT ('{{{mode}}}'=='chart'&&'{{{hide_table}}}'=='true') http-response ^https://in\.m\.jd\.com/product/graphext/\d+\.html(?:\?.*)?$ (<body>) $1<style>.price-container>.price-table{display:none!important}</style>
+JDPrice-Setup = type=http-request,pattern=^https?://apapia-sqk-weblogic\.manmanbuy\.com/baoliao/center/menu(?:\?.*)?$,requires-body=true,max-size=65536,timeout=10,script-path=https://raw.githubusercontent.com/lxfj/surge/main/sgmodule/JDPrice/JDPrice.js
 
 [MITM]
-hostname = %APPEND% in.m.jd.com, apapia-sqk-weblogic.manmanbuy.com
+hostname = %APPEND% in.m.jd.com, lite-in.m.jd.com, apapia-sqk-weblogic.manmanbuy.com
