@@ -63,7 +63,7 @@ https://in.m.jd.com/product/graphext/100209773777.html?mis=81929&mes=...&localeE
 要求 Surge iOS 5.11+ 或 Surge Mac 5.7+（Core Version 22）。默认折线图依赖慢慢买数据接口与 ECharts CDN；原始版和通知版使用 WebView 引擎。
 
 - 原 Loon 插件：<https://raw.githubusercontent.com/mw418/Loon/main/plugin/jd_price.plugin>
-- 折线脚本：<https://github.com/mw418/Loon/blob/056068ea8f2c474ac93778b4b4cea72bfee09b14/script/jd_price2.js>
+- 折线脚本：本地 `jd_price2.js`（基于上游 <https://github.com/mw418/Loon/blob/056068ea8f2c474ac93778b4b4cea72bfee09b14/script/jd_price2.js> 打补丁：`trendData.info` / `priceRemark.ListPriceDetail` 为 null 时，分别用 `trendImage` / `historyDiscountList` 兜底，否则脚本抛错、整页不注入）
 - 助手脚本：<https://github.com/githubdulong/Script/blob/703861a605bde7f54a060b0f6e2aaab7f7f320ba/jd_price1.js>
 - 原始脚本：<https://github.com/wf021325/qx/blob/cfcf6365f7bc9bc0cdae2538594ca04c96b2c3f0/js/jd_price.js>
 - 通知脚本：<https://github.com/mw418/Loon/blob/fd8a70027d4636e07206a8b473a1e93802a61c1e/script/jd_price.js>
