@@ -1,6 +1,6 @@
 # JDPrice｜Surge 京东历史价格
 
-由 [Loon 京东比价插件](https://raw.githubusercontent.com/mw418/Loon/main/plugin/jd_price.plugin) 转换。默认在京东商品「图文详情」中插入历史价格折线图和价格表。首次使用时，从慢慢买 App 获取比价所需的设备标识。
+由 [Loon 京东比价插件](https://raw.githubusercontent.com/mw418/Loon/main/plugin/jd_price.plugin) 转换。默认在京东商品「图文详情」中插入历史价格折线图和价格表。主模块默认使用助手版样式（红底价格表 + Chart.js 折线图，表格在上、折线图在下），京推推返利及通知已关闭。首次使用时，从慢慢买 App 获取比价所需的设备标识。
 
 ## 快速使用
 
@@ -48,7 +48,7 @@ https://in.m.jd.com/product/graphext/100209773777.html?mis=81929&mes=...&localeE
 - 轻量版京东：`lite-in.m.jd.com/product/graphext/<商品编号>.html`
 - 模块追加 MITM：`in.m.jd.com`、`lite-in.m.jd.com`、`apapia-sqk-weblogic.manmanbuy.com`
 
-初始化脚本只提取 `c_mmbDevId`，转换后写入 Surge 本机持久化存储。它不会保存完整请求正文、账号密码或京东 Cookie，也不会把设备标识写入仓库。价格信息由所选上游脚本请求慢慢买接口；商品未收录或上游接口不可用时可能没有结果。折线图还需加载 ECharts CDN。
+初始化脚本只提取 `c_mmbDevId`，转换后写入 Surge 本机持久化存储。它不会保存完整请求正文、账号密码或京东 Cookie，也不会把设备标识写入仓库。价格信息由所选上游脚本请求慢慢买接口；商品未收录或上游接口不可用时可能没有结果。折线图还需加载 Chart.js CDN。
 
 ## 没有价格结果时
 
@@ -60,10 +60,10 @@ https://in.m.jd.com/product/graphext/100209773777.html?mis=81929&mes=...&localeE
 
 ## 兼容性与来源
 
-要求 Surge iOS 5.11+ 或 Surge Mac 5.7+（Core Version 22）。默认折线图依赖慢慢买数据接口与 ECharts CDN；原始版和通知版使用 WebView 引擎。
+要求 Surge iOS 5.11+ 或 Surge Mac 5.7+（Core Version 22）。默认折线图依赖慢慢买数据接口与 Chart.js CDN；原始版和通知版使用 WebView 引擎。
 
 - 原 Loon 插件：<https://raw.githubusercontent.com/mw418/Loon/main/plugin/jd_price.plugin>
-- 折线脚本：本地 `jd_price2.js`（基于上游 <https://github.com/mw418/Loon/blob/056068ea8f2c474ac93778b4b4cea72bfee09b14/script/jd_price2.js> 打补丁：`trendData.info` / `priceRemark.ListPriceDetail` 为 null 时，分别用 `trendImage` / `historyDiscountList` 兜底，否则脚本抛错、整页不注入）
+- 折线脚本：本地 `jd_price1.js`（助手版样式，基于上游 <https://github.com/githubdulong/Script/blob/703861a605bde7f54a060b0f6e2aaab7f7f320ba/jd_price1.js>，京推推返利及通知已关闭）。原 `jd_price2.js`（mw418 折线脚本，2026-12-16 曾打补丁处理 `trendData.info` / `priceRemark.ListPriceDetail` 为 null 的问题）仍保留在仓库中，当前主模块未使用。
 - 助手脚本：<https://github.com/githubdulong/Script/blob/703861a605bde7f54a060b0f6e2aaab7f7f320ba/jd_price1.js>
 - 原始脚本：<https://github.com/wf021325/qx/blob/cfcf6365f7bc9bc0cdae2538594ca04c96b2c3f0/js/jd_price.js>
 - 通知脚本：<https://github.com/mw418/Loon/blob/fd8a70027d4636e07206a8b473a1e93802a61c1e/script/jd_price.js>
