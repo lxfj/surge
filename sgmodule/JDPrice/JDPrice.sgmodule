@@ -1,11 +1,17 @@
-#!name=JDPrice
-#!desc=京东商品图文详情页历史价格折线图。首次使用前打开慢慢买 App「我的」初始化。
-#!category=购物
-#!requirement=CORE_VERSION>=22
+#!name=京东比价
+#!desc=原始/表格/弹窗/折线，原始，表格，折线不能同时开启，点击商品详情页触发脚本。1.打开慢慢买APP-我的页面（无需登录）获取cookie，会通知获取ck成功；2.京东商品详情页会展示比价结果
+#!author=小白脸,灰灰
+#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/JD.png
+#!date=2025-04-23
+#!arguments=arg1:true,arg2:false,arg3:false,arg4:false,arg5:true,arg6:false
+#!arguments-desc=arg1 获取token；arg2 京东助手（禁用通知）；arg3 原始版；arg4 弹窗版；arg5 折线版；arg6 折线不展示表格
 
 [Script]
-JDPrice-Setup = type=http-request,pattern=^https?://apapia-sqk-weblogic\.manmanbuy\.com/baoliao/center/menu(?:\?.*)?$,requires-body=true,max-size=65536,timeout=10,script-path=https://raw.githubusercontent.com/lxfj/surge/main/sgmodule/JDPrice/JDPrice.js
-JDPrice-Chart = type=http-response,pattern=^https?://(?:lite-)?in\.m\.jd\.com/product/graphext/\d+\.html(?:\?.*)?$,requires-body=true,max-size=-1,timeout=60,argument=disable_notice=false,script-path=https://raw.githubusercontent.com/lxfj/surge/main/sgmodule/JDPrice/jd_price1.js
+京东比价获取token = type=http-request,pattern=^https?:\/\/apapia-sqk-weblogic\.manmanbuy\.com\/baoliao\/center\/menu$,script-path=https://raw.githubusercontent.com/mw418/Loon/main/script/jd_price.js,requires-body=true,timeout=60,enable={{{arg1}}}
+京东助手 = type=http-response,pattern=^https:\/\/in\.m\.jd\.com\/product\/.+?\.html,script-path=https://raw.githubusercontent.com/githubdulong/Script/master/jd_price1.js,requires-body=true,timeout=60,argument=disable_notice=false,enable={{{arg2}}}
+京东比价原始版 = type=http-response,pattern=^https:\/\/in\.m\.jd\.com\/product\/graphext\/\d+\.html,script-path=https://raw.githubusercontent.com/wf021325/qx/master/js/jd_price.js,requires-body=true,enable={{{arg3}}}
+京东比价弹窗版 = type=http-request,pattern=^https:\/\/in\.m\.jd\.com\/product\/graphext\/\d+\.html,script-path=https://raw.githubusercontent.com/mw418/Loon/main/script/jd_price.js,requires-body=true,enable={{{arg4}}}
+京东比价折线版 = type=http-response,pattern=^https:\/\/in\.m\.jd\.com\/product\/graphext\/\d+\.html,script-path=https://raw.githubusercontent.com/mw418/Loon/main/script/jd_price2.js,requires-body=true,timeout=30,argument=[{{{arg6}}}],enable={{{arg5}}}
 
 [MITM]
-hostname = %APPEND% in.m.jd.com, lite-in.m.jd.com, apapia-sqk-weblogic.manmanbuy.com
+hostname = %APPEND% in.m.jd.com, apapia-sqk-weblogic.manmanbuy.com
