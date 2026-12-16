@@ -1,0 +1,11 @@
+#!name=京东比价获取 Token
+#!desc=打开慢慢买 App「我的」页面时保存设备标识（ck），供京东比价主模块使用。单独分离出来，方便在 Surge 的脚本列表里直接开关。
+#!author=小白脸,灰灰
+#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/JD.png
+#!date=2025-04-23
+
+[Script]
+京东比价获取token = type=http-request,pattern=^https?:\/\/apapia-sqk-weblogic\.manmanbuy\.com\/baoliao\/center\/menu$,script-path=https://raw.githubusercontent.com/mw418/Loon/main/script/jd_price.js,requires-body=true,timeout=60
+
+[MITM]
+hostname = %APPEND% apapia-sqk-weblogic.manmanbuy.com
