@@ -2,6 +2,12 @@
 
 核对日期：2026-12-08（Asia/Hong_Kong）。地区表已嵌入脚本，可离线使用；后续官方地区政策变化时应更新脚本。
 
+## 3.1.0 的处理
+
+ChatGPT 的旧域名从 HTTPS 开始请求。当前域名缺少地区时保留旧域名标记，旧域名不会决定当前入口是否受地区限制。
+
+[Microsoft Copilot](https://copilot.microsoft.com/) 跳到 copilot.com 首页时最多跟随一次。只对服务返回的有效地区字段进行解析。Gemini 跳转到 Google 验证页时归类为验证，不再访问该页面。地区表仍沿用下方注明日期的快照。
+
 ## 原模块行为
 
 用户提供的入口：https://yfamilys.com/sgmodule/gpt.sgmodule

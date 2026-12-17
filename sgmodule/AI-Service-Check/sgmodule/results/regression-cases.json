@@ -1,5 +1,5 @@
 {
-  "script_version": "3.0.0",
+  "script_version": "3.1.0",
   "context": "模拟数据回归测试，不是用户 Surge 节点实测。",
   "cases": [
     {
@@ -12,7 +12,7 @@
           "access_state": "reachable",
           "legacy_only": false,
           "region_mismatch": false,
-          "message": "🟢 ChatGPT 支持 🇺🇸·US"
+          "message": "可达　US     ChatGPT"
         }
       ]
     },
@@ -26,7 +26,7 @@
           "access_state": "reachable",
           "legacy_only": false,
           "region_mismatch": false,
-          "message": "🟢 ChatGPT 支持 🇯🇵·JP"
+          "message": "可达　JP     ChatGPT"
         }
       ]
     },
@@ -40,7 +40,7 @@
           "access_state": "reachable",
           "legacy_only": false,
           "region_mismatch": false,
-          "message": "🟢 ChatGPT 支持 🇺🇸·US"
+          "message": "可达　US     ChatGPT"
         },
         {
           "service": "claude",
@@ -49,7 +49,7 @@
           "access_state": "reachable",
           "legacy_only": false,
           "region_mismatch": false,
-          "message": "🟢 Claude 支持 🇸🇬·SG"
+          "message": "可达　SG     Claude"
         }
       ]
     },
@@ -63,7 +63,7 @@
           "access_state": "reachable",
           "legacy_only": false,
           "region_mismatch": false,
-          "message": "🟢 ChatGPT 不支持 🇨🇳·CN"
+          "message": "受限　CN     ChatGPT"
         }
       ]
     },
@@ -77,7 +77,7 @@
           "access_state": "reachable",
           "legacy_only": false,
           "region_mismatch": false,
-          "message": "🟢 ChatGPT 支持 地区未知"
+          "message": "可达　 —    ChatGPT"
         }
       ]
     },
@@ -91,7 +91,7 @@
           "access_state": "reachable",
           "legacy_only": false,
           "region_mismatch": true,
-          "message": "🟢 ChatGPT 支持 🇺🇸·US"
+          "message": "可达　US / 旧 JP   ChatGPT"
         }
       ]
     },
@@ -101,25 +101,11 @@
         {
           "service": "chatgpt",
           "country": "SG",
-          "state": "region_supported",
+          "state": "reachable",
           "access_state": "reachable",
           "legacy_only": true,
           "region_mismatch": false,
-          "message": "🟢 ChatGPT 支持 🇸🇬·SG（旧域名）"
-        }
-      ]
-    },
-    {
-      "scenario": "原脚本 HTTP 探针升级到同域 HTTPS",
-      "results": [
-        {
-          "service": "chatgpt",
-          "country": "SG",
-          "state": "region_supported",
-          "access_state": "reachable",
-          "legacy_only": true,
-          "region_mismatch": false,
-          "message": "🟢 ChatGPT 支持 🇸🇬·SG（旧域名）"
+          "message": "可达　旧 SG   ChatGPT"
         }
       ]
     },
@@ -133,7 +119,7 @@
           "access_state": "region_blocked",
           "legacy_only": false,
           "region_mismatch": false,
-          "message": "🔴 ChatGPT 不支持 🇺🇸·US"
+          "message": "受限　US     ChatGPT"
         }
       ]
     },
@@ -147,7 +133,7 @@
           "access_state": "forbidden",
           "legacy_only": false,
           "region_mismatch": false,
-          "message": "🟠 ChatGPT 支持（403） 🇺🇸·US"
+          "message": "拒绝　US     ChatGPT (403)"
         }
       ]
     },
@@ -161,7 +147,7 @@
           "access_state": "reachable",
           "legacy_only": false,
           "region_mismatch": false,
-          "message": "🟢 DeepSeek 支持 🇨🇳·CN"
+          "message": "可达　≈CN   DeepSeek"
         },
         {
           "service": "kimi",
@@ -170,7 +156,7 @@
           "access_state": "reachable",
           "legacy_only": false,
           "region_mismatch": false,
-          "message": "🟢 Kimi 支持 🇨🇳·CN"
+          "message": "可达　≈CN   Kimi"
         },
         {
           "service": "qwen",
@@ -179,7 +165,7 @@
           "access_state": "reachable",
           "legacy_only": false,
           "region_mismatch": false,
-          "message": "🟢 Qwen 支持 🇨🇳·CN"
+          "message": "可达　≈CN   Qwen"
         },
         {
           "service": "doubao",
@@ -188,7 +174,7 @@
           "access_state": "reachable",
           "legacy_only": false,
           "region_mismatch": false,
-          "message": "🟢 豆包 支持 🇨🇳·CN"
+          "message": "可达　≈CN   豆包"
         }
       ]
     },
@@ -202,7 +188,7 @@
           "access_state": "reachable",
           "legacy_only": false,
           "region_mismatch": false,
-          "message": "🟢 DeepSeek 支持 🇸🇬·SG"
+          "message": "可达　≈SG   DeepSeek"
         }
       ]
     },
@@ -216,7 +202,7 @@
           "access_state": "reachable",
           "legacy_only": false,
           "region_mismatch": false,
-          "message": "🟢 Kimi 支持 🇺🇸·US"
+          "message": "可达　≈US   Kimi"
         }
       ]
     },
@@ -230,7 +216,7 @@
           "access_state": "reachable",
           "legacy_only": false,
           "region_mismatch": false,
-          "message": "🟢 Kimi 支持 地区未知"
+          "message": "可达　 —    Kimi"
         }
       ]
     },
@@ -244,7 +230,7 @@
           "access_state": "reachable",
           "legacy_only": false,
           "region_mismatch": false,
-          "message": "🟢 Gemini 支持 🇺🇸·US"
+          "message": "可达　US     Gemini"
         },
         {
           "service": "copilot",
@@ -253,7 +239,7 @@
           "access_state": "reachable",
           "legacy_only": false,
           "region_mismatch": false,
-          "message": "🟢 Copilot 支持 🇺🇸·US"
+          "message": "可达　US     Copilot"
         },
         {
           "service": "meta",
@@ -262,7 +248,7 @@
           "access_state": "reachable",
           "legacy_only": false,
           "region_mismatch": false,
-          "message": "🟢 Meta AI 支持 地区未知"
+          "message": "可达　 —    Meta AI"
         }
       ]
     }
