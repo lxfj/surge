@@ -1,0 +1,18 @@
+# 8 Ball Pool - Surge RULE-SET
+# Updated: 2026-12-27
+# Source: user-provided Surge archive and PCAP; 10 observed Miniclip hosts.
+# Assign the outbound policy on the RULE-SET line in your Surge profile.
+
+# Game connection (observed TCP 9001), configuration, assets and player profiles.
+# Covers versioned hosts such as 56a-8ballpool-mobile-live.pool.miniclippt.com.
+DOMAIN-SUFFIX,pool.miniclippt.com
+
+# Miniclip news and campaigns.
+DOMAIN,newsfeed.miniclippt.com
+
+# Miniclip telemetry; suffix covers the rotating label observed in this capture.
+DOMAIN-SUFFIX,goliath.atlas.bi.miniclippt.com
+DOMAIN,cm.antares.miniclip.com
+
+# Miniclip advertising configuration.
+DOMAIN,m-ads-configs.miniclip.com

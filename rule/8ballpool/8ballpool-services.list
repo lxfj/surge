@@ -1,0 +1,43 @@
+# 8 Ball Pool - optional shared services - Surge RULE-SET
+# Updated: 2026-12-27
+# These exact hosts were observed during the capture and are not game-exclusive.
+# Enabling this list also routes other apps using these same hosts.
+# DNS-only observations do not establish which app sent the query.
+# Use only if these services should follow the same policy as the game.
+
+# Facebook / avatar services and Apple Game Center.
+DOMAIN,graph.facebook.com
+DOMAIN,platform-lookaside.fbsbx.com
+DOMAIN,lh3.googleusercontent.com
+DOMAIN,profile.gc.apple.com
+DOMAIN,stats.gc.apple.com
+
+# StoreKit / App Attest endpoints observed in this particular capture.
+# Sandbox and development endpoints are not evidence of production requirements.
+DOMAIN,bag.itunes.apple.com
+DOMAIN,mzstorekit-sb.itunes.apple.com
+DOMAIN,sandbox.itunes.apple.com
+DOMAIN,register-development.appattest.apple.com
+
+# Firebase / Crashlytics settings and reporting.
+DOMAIN,firebase-settings.crashlytics.com
+DOMAIN,crashlyticsreports-pa.googleapis.com
+DOMAIN,firebaselogging-pa.googleapis.com
+
+# Advertising and consent endpoints; most were DNS-only in the Surge archive.
+DOMAIN,ca.iadsdk.apple.com
+DOMAIN,fundingchoicesmessages.google.com
+DOMAIN,app-analytics-services.com
+DOMAIN,b.applovin.com
+DOMAIN,d.applovin.com
+DOMAIN,ms.applovin.com
+DOMAIN,rt.applovin.com
+DOMAIN,d.applvn.com
+DOMAIN,ms.applvn.com
+DOMAIN,rt.applvn.com
+
+# AppsFlyer: retain only the exact SDK hostnames observed in this capture.
+DOMAIN,ttd4m7.cdn-settings.appsflyersdk.com
+DOMAIN,ttd4m7.conversions.appsflyersdk.com
+DOMAIN,ttd4m7.dynamic-report-api.appsflyersdk.com
+DOMAIN,ttd4m7.onelink.appsflyersdk.com
