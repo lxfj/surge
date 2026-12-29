@@ -977,9 +977,9 @@ function main(config) {
   // 每个端口固定走一个节点，供 WorkBuddy Manager 代理池使用
   const poolListeners = [
     { name: "hk03-gtm", type: "socks", port: 10801, proxy: "HK03-GTM" },
-    { name: "hk04-gtm", type: "socks", port: 10802, proxy: "HK04-GTM" },
+    { name: "hk05-gtm-peter", type: "socks", port: 10802, proxy: "HK05-GTM Peter" },
     { name: "sg03-gtm", type: "socks", port: 10803, proxy: "SG03-GTM" },
-    { name: "sg04-gtm", type: "socks", port: 10804, proxy: "SG04-GTM" },
+    { name: "jp06-s4", type: "socks", port: 10804, proxy: "JP06-S4" },
     { name: "sg05-s2", type: "socks", port: 10805, proxy: "SG05-S2" },
     { name: "jp03-gtm", type: "socks", port: 10806, proxy: "JP03-GTM" },
     { name: "jp04-gtm", type: "socks", port: 10807, proxy: "JP04-GTM" },
