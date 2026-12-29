@@ -1017,6 +1017,11 @@ function main(config) {
     'proxy-groups': orderedGroups,
     'rule-providers': finalRuleProviders,
     rules: [
+      // WorkBuddy/CodeBuddy 兜底走默认代理，避免 TUN 下命中国内直连规则漏真实 IP
+      'DOMAIN-SUFFIX,workbuddy.ai,默认代理',
+      'DOMAIN-SUFFIX,codebuddy.cn,默认代理',
+      'DOMAIN-SUFFIX,workbuddy.cn,默认代理',
+      'DOMAIN-SUFFIX,copilot.tencent.com,默认代理',
       ...prefixRules,
       ...priorityRules,
       ...functionalRules,
